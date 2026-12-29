@@ -4,6 +4,16 @@ The notable changes of each version of PlaceSonar. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-29
+
+### Changed
+
+- An address typed with a complement ("bâtiment B", "2e étage", "appt 12", "chez Dupont"), before or after it,
+  now gives nearly always the same first suggestion as without it. New weight:
+  `PLACESONAR_W_TEXT_COMPLEMENT_MATCH`.
+- The README starts with an animation of the widget.
+- Redis client 9.24.1.
+
 ## [0.1.0] - 2026-12-29
 
 First public version: address autocomplete for checkout forms, on your own server.
@@ -41,4 +51,5 @@ First public version: address autocomplete for checkout forms, on your own serve
   explains the score of each suggestion.
 - `scripts/check.sh` runs every check, including the replay of 278 real French addresses, cities and hamlets.
 
+[0.1.1]: https://github.com/PlaceSonar/placesonar/releases/tag/v0.1.1
 [0.1.0]: https://github.com/PlaceSonar/placesonar/releases/tag/v0.1.0
