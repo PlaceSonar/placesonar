@@ -10,29 +10,25 @@ updates:
       go:
         patterns: ["*"]
 
-  # After an update, check that "13 rue de la paix 75002 paris" still gives a confirmed
-  # number (see "Base Adresse Nationale" in the README).
+  # Security fixes only (they do not count in the limit): the image needs the versions that
+  # built the index being downloaded. After one, check that "13 rue de la paix 75002 paris"
+  # still gives a confirmed number (see "Base Adresse Nationale" in the README).
   - package-ecosystem: pip
     directory: /ban
     schedule:
       interval: weekly
-    groups:
-      python:
-        patterns: ["*"]
+    open-pull-requests-limit: 0
     ignore:
       # They must stay at the versions that built the index being downloaded: with others,
       # addresses are not found any more (see ban/requirements.txt).
       - dependency-name: "addok-fr"
       - dependency-name: "addok-france"
 
+  # Not /ban: its libraries do not install on the latest Python.
   # Not /photon: no check starts the real Photon, so its version of Java is changed by hand.
   # Not /photon/tests: its Ubuntu follows the one of the Photon image.
   - package-ecosystem: docker
     directory: /placesonar      # Go: also change the version in scripts/check.sh
-    schedule:
-      interval: weekly
-  - package-ecosystem: docker
-    directory: /ban
     schedule:
       interval: weekly
 
