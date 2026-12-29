@@ -6,7 +6,12 @@
 adresse, PlaceSonar répond avec celles où l'on peut livrer : numéro, rue, code postal, ville, coordonnées.
 Aucun tiers ne voit ce que tapent vos clients, et rien n'est facturé à la requête.
 
-![La page de test : les suggestions pour une adresse en cours de frappe, avec leur score](docs/demo.jpg)
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/widget.fr.png">
+    <img src="docs/widget.fr.gif" width="744" alt="Un formulaire de livraison : on tape « 8 rue de la paix paris », les suggestions apparaissent sous le champ, la première est choisie, et l'adresse, le code postal 75002 et la ville de Paris se remplissent">
+  </picture>
+</p>
 
 - **Pensé pour la livraison** : les commerces, arrêts de bus et monuments s'effacent devant les vraies
   adresses. Le numéro tapé est conservé même quand la carte ne le connaît pas, et signalé comme non vérifié.
@@ -320,6 +325,8 @@ faire dans votre frontal.
 ---
 
 ## La console de démonstration
+
+![La page de test : les suggestions pour une adresse en cours de frappe, avec leur score](docs/demo.jpg)
 
 Une console en JavaScript pur, d'un seul fichier, se trouve dans [`demo/index.html`](demo/index.html). Elle
 n'utilise que `GET /suggestion`. C'est un outil de mise au point : tapez une adresse et observez les

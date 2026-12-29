@@ -6,7 +6,12 @@ English | [Français](README.fr.md)
 answers with the deliverable ones: house number, street, postcode, city, coordinates. No third party
 sees what your customers type, and there is no bill per request.
 
-![The test page: suggestions for an address being typed, with their score](docs/demo.jpg)
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/widget.en.png">
+    <img src="docs/widget.en.gif" width="744" alt="A delivery form: “8 rue de la paix paris” is typed, suggestions appear under the field, the first one is chosen, and the address, postcode 75002 and city Paris fill in">
+  </picture>
+</p>
 
 - **Made for deliveries**: shops, bus stops and monuments give way to real addresses. The number typed is
   kept even when the map does not know it, and flagged as unverified.
@@ -315,6 +320,8 @@ addresses, customers get `503` too, and the filtering has to happen at your fron
 ---
 
 ## The demo console
+
+![The test page: suggestions for an address being typed, with their score](docs/demo.jpg)
 
 A single-file vanilla-JS console lives at [`demo/index.html`](demo/index.html), wired to
 `GET /suggestion` only. It is a debugging tool: type an address and watch the scored suggestions
