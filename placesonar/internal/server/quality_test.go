@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"compress/gzip"
 	"encoding/json"
+	"fmt"
 	"io"
 	"math"
 	"net/http"
@@ -39,12 +40,19 @@ const (
 var qualityWant = map[string]map[string][2]int{
 	"photon": {
 		"address": {64, 66}, "typing": {30, 32}, "official hamlet": {14, 14},
-		"OSM hamlet": {35, 35}, "city": {58, 58}, "city typing": {28, 38},
+		"OSM hamlet": {35, 35}, "city": {58, 58}, "city typing": {28, 38}, "complement": {64, 66},
 	},
 	"ban": {
 		"address": {69, 70}, "typing": {35, 37}, "official hamlet": {35, 35},
-		"OSM hamlet": {34, 34}, "city": {58, 58}, "city typing": {28, 38},
+		"OSM hamlet": {34, 34}, "city": {58, 58}, "city typing": {28, 38}, "complement": {69, 70},
 	},
+}
+
+// complements are added in turn to the "address" cases, which must give the same
+// suggestions: the figures of the two sets are equal.
+var complements = []string{
+	"%s bâtiment B", "appartement 3, %s", "%s, 2eme etage", "%s appt 12", "esc 2 %s", "%s chez Dupont",
+	"résidence les Lilas %s", "%s bat", "%s, bât. C, escalier 1, 3e étage", "résidence Voltaire appt 5, %s",
 }
 
 type qualityCase struct {
@@ -105,6 +113,12 @@ func TestQuality(t *testing.T) {
 		t.Fatal(err)
 	} else if err := json.Unmarshal(b, &cases); err != nil {
 		t.Fatal(err)
+	}
+	for i, c := range cases {
+		if c.Set == "address" {
+			c.Set, c.Q = "complement", fmt.Sprintf(complements[i%len(complements)], c.Q)
+			cases = append(cases, c)
+		}
 	}
 	r := &replay{t: t, answers: map[string]json.RawMessage{}, servers: map[string]string{
 		"photon": os.Getenv("QUALITY_PHOTON"), "ban": os.Getenv("QUALITY_BAN"),

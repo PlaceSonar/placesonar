@@ -168,7 +168,7 @@ The service does **not** trust `osm_key`/`osm_value` alone — it evaluates each
 ability to fill a **deliverable e-commerce address**. The score **only orders** results; it never
 filters by threshold. The full sorted list (capped at 20) is what gets cached.
 
-### Two Photon searches + caching strategy
+### Photon searches + caching strategy
 
 - Photon is **always queried with `limit=20`**, regardless of the client `limit`. The client
   `limit` only truncates the already-sorted, already-cached list. → one Photon round-trip covers
@@ -178,6 +178,8 @@ filters by threshold. The full sorted list (capped at 20) is what gets cached.
   concurrent Photon searches** — the full query *and* the query without the leading number — then
   **combines** them. Otherwise (including a leading postcode), a single search runs. If only the
   second search fails, the incomplete result is served but **not cached**.
+- When `q` holds a **complement** (`bâtiment B`), these searches run without it, and one more runs with the
+  whole of `q`. The BAN, when enabled, is searched both ways too.
 - Identical concurrent requests **share one search**, which goes on when the client that started it
   leaves.
 - Results are **de-duplicated**:
@@ -197,6 +199,11 @@ filters by threshold. The full sorted list (capped at 20) is what gets cached.
 The query is read **against each result**, because a word can play different parts: in
 `rue du 8 mai 1945`, `8` belongs to the street, not to the address.
 
+- **Complement**: what says where to go once at the address is set aside before the search, at the start of
+  the query or after the street: a unit and its code (`bâtiment B`, `appt 12`, `esc. 2`, `flat 3`), a floor
+  (`2e étage`, `rdc`), or a name after `chez`, `résidence`, `immeuble`… `14 rue saint honore paris bâtiment B`
+  gives the same address as without `bâtiment B`. The complement is not returned. A street that is itself named
+  after it (`Résidence du Parc Bâtiment B`) comes first.
 - **House number**: the number at the start, else the first number outside the street
   (`Hauptstrasse 12`). `12 bis` = `12bis`; `12` against `12 bis` is neutral; `12-16` covers 12, 14
   and 16. Numbers of 5 digits or more are postcodes.
@@ -223,7 +230,7 @@ score = completeness + photon_layer_type + country + text_match + osm_signals
 | **Completeness** | housenumber +250 (only when it is the typed one), street +200, postcode +120 (always for a city: large ones have several), city +120, countrycode +60, coords +80 |
 | **Photon layer** (`type`) | house +250, street +170, locality +70, city +60, district +30, county −120, state −150, country −200, other −100 |
 | **Country** (asymmetric) | exact match +200, wrong country −500, missing when expected −50, present when free +40, missing when free −20 |
-| **Text match** vs the typed query | housenumber match +150, mismatch −300, not typed −150; street recognized +250 (+600 more for the typed one, after a house number), very different −80; all words present +300, or as prefixes +200; city in query +40; postcode match +150 (half while being typed); unmatched word −400 each (2 at most); query = city name +700, or its beginning +500; query starting with the whole name of a hamlet +150 |
+| **Text match** vs the typed query | housenumber match +150, mismatch −300, not typed −150; street recognized +250 (+600 more for the typed one, after a house number), very different −80; all words present +300, or as prefixes +200; city in query +40; postcode match +150 (half while being typed); unmatched word −400 each (2 at most); query = city name +700, or its beginning +500; query starting with the whole name of a hamlet +150; street named after the typed complement +1300 |
 | **OSM signals** | building +80, highway +60, place +20, residential value +30 |
 | **OSM noise penalty** | tourism/historic/railway/natural/waterway −150, leisure −120, amenity/man_made −80, shop/office/craft −60 |
 | **Checkout rules** | neither street nor number (city, locality and district exempted) −250; street without city −80; `house` without a number (bus stop, named building) −250 |

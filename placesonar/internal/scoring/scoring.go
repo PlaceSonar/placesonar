@@ -59,7 +59,9 @@ type Suggestion struct {
 // Context carries the request context used for scoring (raw query and
 // expected country).
 type Context struct {
-	Query       string
+	Query       string // without the complement of the address ("bâtiment B")
+	Complement  string // often empty
+	Typed       string // the whole query, only read with a Complement
 	CountryCode string
 }
 
@@ -111,6 +113,7 @@ type Weights struct {
 	TextUnmatchedWord       int // per typed word found nowhere (at most maxUnmatched)
 	TextPlaceExact          int // the query is the name of the city
 	TextPlacePrefix         int // the query is the beginning of the name of the city
+	TextComplementMatch     int // the name of the street holds the complement
 	TextLocalityExact       int // the query starts with the whole name of the hamlet
 
 	// Block 5 — secondary OSM signals.
@@ -176,6 +179,7 @@ func DefaultWeights() Weights {
 		TextPlaceExact:          700,
 		TextPlacePrefix:         500,
 		TextLocalityExact:       150,
+		TextComplementMatch:     1300,
 
 		OSMBuilding:         80,
 		OSMHighway:          60,
@@ -271,6 +275,7 @@ func WeightsFromEnv() (Weights, error) {
 	envInt("PLACESONAR_W_TEXT_PLACE_EXACT", &w.TextPlaceExact)
 	envInt("PLACESONAR_W_TEXT_PLACE_PREFIX", &w.TextPlacePrefix)
 	envInt("PLACESONAR_W_TEXT_LOCALITY_EXACT", &w.TextLocalityExact)
+	envInt("PLACESONAR_W_TEXT_COMPLEMENT_MATCH", &w.TextComplementMatch)
 
 	// Block 5 — secondary OSM.
 	envInt("PLACESONAR_W_OSM_BUILDING", &w.OSMBuilding)
@@ -344,12 +349,21 @@ var localityTypes = map[string]bool{
 // and fills the Breakdown. Scoring ONLY orders and never filters by threshold;
 // only address deduplication removes results.
 func Rank(features []photon.Feature, ctx Context) []Suggestion {
-	normQuery := normalizeQuery(ctx.Query)
+	normQuery, normTyped := normalizeQuery(ctx.Query), normalizeQuery(ctx.Typed)
+	if city := cityAfterComplement(features, ctx.Complement, normTyped); city != "" {
+		normQuery += " " + city
+	}
 	wantCC := strings.ToLower(strings.TrimSpace(ctx.CountryCode))
 
 	out := make([]Suggestion, 0, len(features))
 	for i := range features {
-		out = append(out, score(features[i], normQuery, wantCC))
+		s := score(features[i], normQuery, wantCC)
+		if holdsComplement(features[i].Properties, ctx.Complement, normTyped) {
+			s = score(features[i], normTyped, wantCC)
+			s.Score += weights.TextComplementMatch
+			s.Breakdown = append(s.Breakdown, RuleHit{Rule: "text.complement_match", Points: weights.TextComplementMatch, Detail: ctx.Complement})
+		}
+		out = append(out, s)
 	}
 
 	// Descending sort by Score; stable to preserve Photon order on equal
@@ -367,6 +381,37 @@ func Rank(features []photon.Feature, ctx Context) []Suggestion {
 		out = out[:maxResults]
 	}
 	return out
+}
+
+// cityAfterComplement returns the city that an open-ended complement has taken along:
+// "12 rue X chez Dupont Paris". It is the city of a result, after a name: "résidence
+// les Lilas" is not in Les Lilas.
+func cityAfterComplement(features []photon.Feature, complement, normTyped string) string {
+	complement = textnorm.Normalize(complement)
+	if !strings.HasSuffix(normTyped, complement) {
+		return ""
+	}
+	found := ""
+	for _, f := range features {
+		city := textnorm.Normalize(f.Properties.City)
+		before, ok := strings.CutSuffix(complement, " "+city)
+		if name := strings.Fields(before); ok && len(city) > len(found) && len(name) > 1 && !textnorm.IsLinkWord(name[len(name)-1]) {
+			found = city
+		}
+	}
+	return found
+}
+
+// holdsComplement reports whether p holds all that was typed, and the complement in
+// its name: "Résidence du Parc Bâtiment B" is a street of the BAN. Without a comma,
+// the complement may have taken the city along.
+func holdsComplement(p photon.Properties, complement, normTyped string) bool {
+	complement = textnorm.Normalize(complement)
+	unit, _, _ := strings.Cut(complement, " ")
+	name := textnorm.Normalize(p.Street + " " + p.Name)
+	return allWordsPresent(name, unit) &&
+		allWordsPrefix(name+" "+textnorm.Normalize(p.Postcode+" "+p.City), complement) &&
+		len(matchQuery(fillFromName(p), normTyped).unmatched) == 0
 }
 
 // dedupeAddresses removes suggestions with a redundant address while preserving

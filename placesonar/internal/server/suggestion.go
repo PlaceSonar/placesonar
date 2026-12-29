@@ -1,6 +1,7 @@
 package server
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -188,9 +189,9 @@ func (s *Server) lookup(ctx context.Context, key, q, lang, cc string) (flightRes
 	pctx, cancel := context.WithTimeout(ctx, s.cfg.PhotonTimeout)
 	defer cancel()
 
-	// Two CONCURRENT Photon searches when the input starts with a street number:
-	// (1) the full input, (2) the input WITHOUT the leading number. We add up then
-	// deduplicate before scoring. Without a number, a single search.
+	// CONCURRENT Photon searches, added up then deduplicated before scoring: see
+	// splitQueries.
+	address, complement := textnorm.SplitComplement(q)
 	queries := splitQueries(q)
 	resps := make([]*photon.Response, len(queries))
 	errs := make([]error, len(queries))
@@ -200,7 +201,7 @@ func (s *Server) lookup(ctx context.Context, key, q, lang, cc string) (flightRes
 	var banErr error
 	if s.ban != nil && cc == ban.CountryCode {
 		wg.Go(func() {
-			res.banRaw, banErr = s.ban.Search(ctx, q, lang)
+			res.banRaw, banErr = s.searchBAN(ctx, address, q, lang)
 			res.banMS = time.Since(start).Milliseconds()
 		})
 	}
@@ -221,8 +222,8 @@ func (s *Server) lookup(ctx context.Context, key, q, lang, cc string) (flightRes
 		}
 	}
 
-	// The primary search (full input) is required, unless the BAN found something;
-	// the secondary one (without number) is best-effort: we combine what we got.
+	// The primary search is required, unless the BAN found something; the others are
+	// best-effort: we combine what we got.
 	if errs[0] != nil && len(res.banRaw) == 0 {
 		return flightResult{}, errs[0]
 	}
@@ -237,7 +238,8 @@ func (s *Server) lookup(ctx context.Context, key, q, lang, cc string) (flightRes
 	}
 	features = dedupeFeatures(features)
 	res.raw = &photon.Response{Features: features}
-	res.ranked = scoring.Rank(slices.Concat(features, res.banRaw), scoring.Context{Query: q, CountryCode: cc})
+	res.ranked = scoring.Rank(slices.Concat(features, res.banRaw),
+		scoring.Context{Query: address, Complement: complement, Typed: q, CountryCode: cc})
 	res.empty = len(res.ranked) == 0
 
 	// Cache the FULL scored+sorted list (≤20), or the absence of result for a
@@ -309,15 +311,35 @@ func writeError(w http.ResponseWriter, code int, msg string) {
 	_ = json.NewEncoder(w).Encode(map[string]string{"error": msg})
 }
 
-// splitQueries returns the Photon queries to run for q. If q starts with a house
-// number (suffix included: "12 bis"), we return [q, q-without-number] (two
-// searches: full input + street alone, summed afterwards). Otherwise, a single
-// query [q].
+// splitQueries returns the Photon queries to run for q: the address without its
+// complement ("bâtiment B"), then, when it starts with a house number (suffix
+// included: "12 bis"), the street alone. With a complement, q itself comes last: some
+// streets are named after a building ("Résidence du Parc Bâtiment B").
 func splitQueries(q string) []string {
-	if rest, ok := textnorm.StripLeadingHouseNumber(q); ok {
-		return []string{q, rest}
+	address, complement := textnorm.SplitComplement(q)
+	queries := []string{address}
+	if rest, ok := textnorm.StripLeadingHouseNumber(address); ok {
+		queries = append(queries, rest)
 	}
-	return []string{q}
+	if complement != "" {
+		queries = append(queries, q)
+	}
+	return queries
+}
+
+// searchBAN searches the address, and the whole query when it has a complement, for
+// the same reason as splitQueries.
+func (s *Server) searchBAN(ctx context.Context, address, q, lang string) ([]photon.Feature, error) {
+	if address == q {
+		return s.ban.Search(ctx, q, lang)
+	}
+	var whole []photon.Feature
+	var wholeErr error
+	var wg sync.WaitGroup
+	wg.Go(func() { whole, wholeErr = s.ban.Search(ctx, q, lang) })
+	found, err := s.ban.Search(ctx, address, lang)
+	wg.Wait()
+	return dedupeFeatures(append(found, whole...)), cmp.Or(err, wholeErr)
 }
 
 // dedupeFeatures removes duplicate features (same coordinates + same address
