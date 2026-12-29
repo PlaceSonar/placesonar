@@ -1,0 +1,74 @@
+name: Missing or wrong suggestion
+description: An address is not found, is wrong, or comes too low in the list.
+title: "Suggestion: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping. English or French welcome.
+
+        **Never post the address of a private person**: this page is public. Use a shop, a public building,
+        or another number in the same street that shows the same problem.
+
+        If the address is wrong or missing in [OpenStreetMap](https://www.openstreetmap.org/) itself, fix it
+        there: it comes back here with the next update of the index.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: This report does not contain the address of a private person.
+          required: true
+  - type: input
+    id: typed
+    attributes:
+      label: What was typed
+      description: Exactly as typed, including when it is incomplete.
+      placeholder: 12 rue de la pai
+    validations:
+      required: true
+  - type: input
+    id: country
+    attributes:
+      label: Country
+      description: The country of the address, and the `countrycode` sent if it is another one or none.
+      placeholder: France, countrycode=fr
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      placeholder: 12 Rue de la Paix, 75002 Paris, France
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What you got
+      description: The first suggestions, in order, or "nothing".
+    validations:
+      required: true
+  - type: dropdown
+    id: ban
+    attributes:
+      label: Base Adresse Nationale
+      description: The optional second source for France (`PLACESONAR_BAN_URL` in `.env`).
+      options:
+        - "Off (default)"
+        - "On"
+        - "I do not know"
+    validations:
+      required: true
+  - type: input
+    id: index
+    attributes:
+      label: Area of the index
+      description: The planet, or the area given to `scripts/quickstart.sh` or `DUMP_URL`.
+      placeholder: europe/france-monacco
+  - type: textarea
+    id: json
+    attributes:
+      label: JSON of the answer
+      description: On the test page, copy the section "JSON of the answer". It shows how each suggestion got its points.
+      render: json

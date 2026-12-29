@@ -214,6 +214,8 @@ func resolveSt(p photon.Properties, words []string) {
 		words[i] = "saint"
 		if indexOf(result, "street") >= 0 {
 			words[i] = "street"
+		} else if _, partial := lookup(result, w); partial {
+			words[i] = w // "Strasbourg" being typed
 		}
 		for j, r := range result {
 			isSaint := r == "saint" || r == "sankt" || r == "sint"

@@ -1,0 +1,56 @@
+name: Bug report
+description: Something does not work as documented (installation, update, API, test page).
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. English or French welcome.
+
+        - **Security issue?** Do not open an issue,
+          [report it privately](https://github.com/PlaceSonar/placesonar/security/advisories/new).
+        - **An address is missing or wrong?** Use the form "Missing or wrong suggestion".
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run…
+        2. Call…
+        3. See…
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The release, or the output of `git rev-parse --short HEAD`.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: System, output of `docker compose version`, memory of the machine, area of the index, BAN on or off.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        For example `docker compose ps` and `docker compose logs --since 1h placesonar photon`.
+        **Remove secrets, tokens (`X-PlaceSonar-Token`, `#token=…`) and addresses of private persons.**
+      render: text

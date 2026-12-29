@@ -1,0 +1,6 @@
+# Blank issues stay open: they are the place for questions and ideas.
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/PlaceSonar/placesonar/security/advisories/new
+    about: Never in a public issue. Only the maintainers see this private report (see SECURITY.md).

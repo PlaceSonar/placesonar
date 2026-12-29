@@ -20,7 +20,7 @@ var Version = computeVersion(DefaultWeights(), "")
 // search, etc.), independently of the weights and the filters. Increment it on
 // every logic change that alters the result for the same scoring scale, so the
 // cache is invalidated automatically.
-const algoVersion = 7
+const algoVersion = 8
 
 // computeVersion derives a short hexadecimal hash from a STABLE representation
 // of all the scoring-scale weights and the cacheSalt. The representation is
@@ -53,6 +53,7 @@ func computeVersion(w Weights, cacheSalt string) string {
 	// Block 4 — text.
 	writeConst("TextHouseNumberMatch", w.TextHouseNumberMatch)
 	writeConst("TextStreetPrefix", w.TextStreetPrefix)
+	writeConst("TextStreetTyped", w.TextStreetTyped)
 	writeConst("TextAllWords", w.TextAllWords)
 	writeConst("TextAllWordsPrefix", w.TextAllWordsPrefix)
 	writeConst("TextCityInQuery", w.TextCityInQuery)

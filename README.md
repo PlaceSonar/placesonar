@@ -1,3 +1,5 @@
+English | [Français](README.fr.md)
+
 # PlaceSonar — Address autocomplete (Go service + Photon + Redis)
 
 **Self-hosted address autocomplete for checkout forms.** You type the beginning of an address, PlaceSonar
@@ -15,6 +17,8 @@ sees what your customers type, and there is no bill per request.
   among the 8 suggestions.
 - **Safe to call from a web page**: tokens signed for one site and short-lived, quotas per shop and per
   visitor.
+- **Ready for your form**: a small [widget](widget/README.md) without dependency, usable with the keyboard
+  and a screen reader.
 - **Every point explained**: the test page shows why a suggestion comes before another, and all the
   weights can be changed.
 
@@ -108,7 +112,7 @@ it ends up in logs).
       "housenumber": "12", "street": "Rue de la Paix",
       "postcode": "75002", "city": "Paris", "district": null,
       "state": "Île-de-France", "country": "France", "countrycode": "FR",
-      "lat": 48.8689, "lon": 2.3299, "type": "house", "score": 2090
+      "lat": 48.8689, "lon": 2.3299, "type": "house", "score": 2690
     }
   ]
 }
@@ -202,6 +206,10 @@ The query is read **against each result**, because a word can play different par
   `œ`, `ß` or `ł` match `oe`, `ss` and `l`.
 - **Unmatched words**: typed words found nowhere in the result. This is what keeps
   `12 rue victor hugo lyon` in Lyon, even when OpenStreetMap only knows a n° 12 elsewhere.
+- **The typed street**: its words follow one another in the query, or the query is their beginning,
+  and the result lacks none of the typed words. `14 rue saint honore paris` gives the Rue
+  Saint-Honoré, even flagged `housenumber_unverified`, before the streets that only contain these
+  words (`14 Rue du Faubourg Saint-Honoré`). The same street with a known number still comes first.
 
 ### Scoring scale
 
@@ -215,7 +223,7 @@ score = completeness + photon_layer_type + country + text_match + osm_signals
 | **Completeness** | housenumber +250 (only when it is the typed one), street +200, postcode +120 (always for a city: large ones have several), city +120, countrycode +60, coords +80 |
 | **Photon layer** (`type`) | house +250, street +170, locality +70, city +60, district +30, county −120, state −150, country −200, other −100 |
 | **Country** (asymmetric) | exact match +200, wrong country −500, missing when expected −50, present when free +40, missing when free −20 |
-| **Text match** vs the typed query | housenumber match +150, mismatch −300, not typed −150; street recognized +250, very different −80; all words present +300, or as prefixes +200; city in query +40; postcode match +150 (half while being typed); unmatched word −400 each (2 at most); query = city name +700, or its beginning +500; query starting with the whole name of a hamlet +150 |
+| **Text match** vs the typed query | housenumber match +150, mismatch −300, not typed −150; street recognized +250 (+600 more for the typed one, after a house number), very different −80; all words present +300, or as prefixes +200; city in query +40; postcode match +150 (half while being typed); unmatched word −400 each (2 at most); query = city name +700, or its beginning +500; query starting with the whole name of a hamlet +150 |
 | **OSM signals** | building +80, highway +60, place +20, residential value +30 |
 | **OSM noise penalty** | tourism/historic/railway/natural/waterway −150, leisure −120, amenity/man_made −80, shop/office/craft −60 |
 | **Checkout rules** | neither street nor number (city, locality and district exempted) −250; street without city −80; `house` without a number (bus stop, named building) −250 |
@@ -428,6 +436,7 @@ the others only receive the variables that concern them, never the HMAC secret. 
 | `PLACESONAR_BAN_URL` | *(empty)* | Addok base URL, see [Base Adresse Nationale](#base-adresse-nationale-optional). Empty = disabled. |
 | `PLACESONAR_BAN_TIMEOUT_MS` | `500` | Time given to Addok. |
 | `BAN_WORKERS` | `4` | Processes of Addok. |
+| `BAN_DATA_URL` | adresse.data.gouv.fr | Index of Addok to download. |
 | `PLACESONAR_REDIS_ADDR` | `redis:6379` | Redis address. |
 | `PLACESONAR_REDIS_DB` | `0` | Redis DB index. |
 | `PLACESONAR_REDIS_MAXMEMORY` | `20gb` | Redis `maxmemory` (compose substitution; LRU eviction, no persistence). |
@@ -449,6 +458,9 @@ the others only receive the variables that concern them, never the HMAC secret. 
 | `PLACESONAR_PHOTON_LAYERS` | `street,house,locality,city` | Deliverable layers (comma list). |
 | `PLACESONAR_PHOTON_EXCLUDE_OSM_TAGS` | `amenity,shop,tourism,man_made,railway` | osm keys excluded (the client prefixes `!`). |
 
+`PLACESONAR_STOP_WORDS` replaces the list of small words ignored when the input is compared with a street or
+a city (`de`, `la`, `of`, `the`…).
+
 **Scoring weights** — every weight from the [scoring table](#scoring-scale) is overridable:
 `PLACESONAR_W_COMPLETENESS_*`, `PLACESONAR_W_TYPE_*`, `PLACESONAR_W_COUNTRY_*`, `PLACESONAR_W_TEXT_*`,
 `PLACESONAR_W_OSM_*`, `PLACESONAR_W_SOURCE_BAN`, `PLACESONAR_W_NOISE_*`, `PLACESONAR_W_RULE_*` (full list with defaults in
@@ -467,6 +479,7 @@ the others only receive the variables that concern them, never the HMAC secret. 
 | `BASE_URL` / `DUMP_URL` | graphhopper | Dump source / explicit dump override. |
 | `VALIDATION_TIMEOUT` | `900` | Seconds given to a new index to answer before the rollback. |
 | `DOWNLOAD_CHUNK_MB` / `DOWNLOAD_MAX_RETRIES` | `256` / `10` | Chunk size / retries per chunk. |
+| `ENABLE_METRICS` | `false` | Prometheus metrics of Photon (`/metrics`), on the internal network only. |
 
 ---
 
@@ -481,6 +494,7 @@ published Go port.
 ### 1. Configure `.env`
 
 ```bash
+git clone https://github.com/PlaceSonar/placesonar.git
 cd placesonar
 cp .env.example .env
 # set at least: PLACESONAR_HMAC_SECRET (openssl rand -hex 32), PHOTON_HEAP, PLACESONAR_PORT
@@ -500,7 +514,7 @@ recreate `photon` in the meantime, the download would start over.
 
 ```bash
 docker compose ps                                         # all healthy once the index is ready
-docker compose exec placesonar /placesonar -healthcheck   # exit 0 once Redis + Photon are ready
+docker compose exec placesonar /placesonar -healthcheck   # exit 0 once Photon is ready
 
 TOK=$(./scripts/gen-token.sh --server test 600)     # server token: no Origin needed for curl
 curl -s -H "X-PlaceSonar-Token: $TOK" \
@@ -539,7 +553,7 @@ container listens (a second or two): have your front retry them if that matters.
 each commit; it only needs Docker, bash and python3:
 
 ```bash
-scripts/check.sh        # or only one part: go, deploy, photon
+scripts/check.sh        # or only one part: go, deploy, photon, widget
 ```
 
 The quality check replays 278 real addresses, cities and hamlets of France against recorded answers of
