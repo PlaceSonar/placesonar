@@ -23,8 +23,8 @@ sees what your customers type, and there is no bill per request.
 You need Docker with the compose plugin, and 3 GB of free memory.
 
 ```bash
-git clone https://github.com/EtreRe/PlaceSonar.git
-cd PlaceSonar
+git clone https://github.com/PlaceSonar/placesonar.git
+cd placesonar
 scripts/quickstart.sh                          # Luxembourg, 67 MB
 # or: scripts/quickstart.sh europe/france-monacco   (5 GB)
 ```
@@ -481,7 +481,7 @@ published Go port.
 ### 1. Configure `.env`
 
 ```bash
-cd PlaceSonar
+cd placesonar
 cp .env.example .env
 # set at least: PLACESONAR_HMAC_SECRET (openssl rand -hex 32), PHOTON_HEAP, PLACESONAR_PORT
 ```
