@@ -10,7 +10,7 @@ The Go service is the **only consumer** of Photon. Bring **your own front** (TLS
 reverse proxy, a UI, edge rate limiting, ...) in front of it as your deployment needs.
 
 ```
-  :8080 (host, plain HTTP)                       :2322 internal
+  :8080 (local, plain HTTP)                      :2322 internal
 client ──────────────────▶  placesonar (Go)  ───────────────▶  photon
  (your front: TLS,         · HMAC token auth                  (OpenSearch,
   UI, rate limiting,        · Redis cache                      planet index,
@@ -374,8 +374,8 @@ To turn it off, empty `PLACESONAR_BAN_URL`, run `docker compose up -d --no-deps 
 
 ## Configuration (`.env`)
 
-Copy `.env.example` to `.env` and adjust. The `placesonar` and `photon` services read it via
-`env_file: .env`. (The Go service's internal endpoints — `PLACESONAR_PHOTON_URL`, `PLACESONAR_REDIS_ADDR`,
+Copy `.env.example` to `.env` and adjust. The `placesonar` service reads it via `env_file: .env`;
+the others only receive the variables that concern them, never the HMAC secret. (The Go service's internal endpoints — `PLACESONAR_PHOTON_URL`, `PLACESONAR_REDIS_ADDR`,
 `PLACESONAR_LISTEN_ADDR` — are also pinned in `docker-compose.yml` so the wiring is correct even if
 `.env` omits them.)
 
@@ -402,6 +402,8 @@ Copy `.env.example` to `.env` and adjust. The `placesonar` and `photon` services
 | `PLACESONAR_RATE_SHOP` / `PLACESONAR_RATE_IP` | `20` / `10` | [Quotas](#quotas), in requests per second (`0` = no limit). |
 | `PLACESONAR_LISTEN_ADDR` | `:8080` | Go HTTP bind address (inside the container). |
 | `PLACESONAR_PORT` | `8080` | Host port docker-compose publishes the Go service on. |
+| `PLACESONAR_BIND` | `127.0.0.1` | Address of that port: this machine only. For a front on another server, the private address of this one; Docker bypasses `ufw`, avoid `0.0.0.0`. |
+| `PLACESONAR_REDIS_MEMORY_LIMIT` | `24gb` | Memory limit of the Redis container, 20 % above `PLACESONAR_REDIS_MAXMEMORY`. |
 | `PLACESONAR_DEMO_PORT` | `8081` | Local port of the [demo console](#the-demo-console). |
 
 **Photon filters**
@@ -423,6 +425,7 @@ Copy `.env.example` to `.env` and adjust. The `placesonar` and `photon` services
 | `PHOTON_VERSION` | `1.2.0` | Photon jar version (komoot release tag). |
 | `PHOTON_REGION` | `planet` | Coverage. |
 | `PHOTON_HEAP` | `8G` | JVM heap (raise to match RAM). |
+| `PHOTON_MEMORY_LIMIT` | `0` (none) | Memory limit of the container. It includes the page cache: too low, Photon is slow. |
 | `UPDATE_INTERVAL` | `24h` | Update check interval. |
 | `INITIAL_DOWNLOAD` | `true` | Download the index when the volume is empty. |
 | `BASE_URL` / `DUMP_URL` | graphhopper | Dump source / explicit dump override. |
@@ -493,8 +496,19 @@ docker compose up -d --no-deps placesonar
 The requests in progress finish before the old container stops. New ones are refused until the new
 container listens (a second or two): have your front retry them if that matters.
 
-> ⚠️ A bare `docker compose up -d` recreates **photon** too (it reads `env_file: .env`). Use
-> `--no-deps <service>` to avoid an unnecessary Photon restart.
+> A bare `docker compose up -d` only recreates **photon** when one of its own variables changed (see
+> the *Photon image* table). `--no-deps <service>` makes sure of it.
+
+**Run every check** (tests, quality of the suggestions, deployment files, Photon supervisor), before
+each commit; it only needs Docker, bash and python3:
+
+```bash
+scripts/check.sh        # or only one part: go, deploy, photon
+```
+
+The quality check replays 278 real addresses, cities and hamlets of France against recorded answers of
+Photon and Addok, and fails when fewer of them are found, or ranked first, than before
+(`placesonar/internal/server/quality_test.go`).
 
 **Flush the Redis cache (live, no downtime):**
 
@@ -601,6 +615,9 @@ With the [BAN](#base-adresse-nationale-optional) turned on, credit it too: its
 [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) asks for the source
 and the date of the data (`docker compose exec addok cat /data/ready`), for example
 `Base Adresse Nationale, 29/12/2026`.
+
+The recorded answers of the quality check (`placesonar/internal/server/testdata/`) are extracts of both
+databases, under the same licences.
 
 ---
 
