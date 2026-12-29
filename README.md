@@ -202,6 +202,10 @@ The query is read **against each result**, because a word can play different par
   `œ`, `ß` or `ł` match `oe`, `ss` and `l`.
 - **Unmatched words**: typed words found nowhere in the result. This is what keeps
   `12 rue victor hugo lyon` in Lyon, even when OpenStreetMap only knows a n° 12 elsewhere.
+- **The typed street**: its words follow one another in the query, or the query is their beginning,
+  and the result lacks none of the typed words. `14 rue saint honore paris` gives the Rue
+  Saint-Honoré, even flagged `housenumber_unverified`, before the streets that only contain these
+  words (`14 Rue du Faubourg Saint-Honoré`). The same street with a known number still comes first.
 
 ### Scoring scale
 
@@ -215,7 +219,7 @@ score = completeness + photon_layer_type + country + text_match + osm_signals
 | **Completeness** | housenumber +250 (only when it is the typed one), street +200, postcode +120 (always for a city: large ones have several), city +120, countrycode +60, coords +80 |
 | **Photon layer** (`type`) | house +250, street +170, locality +70, city +60, district +30, county −120, state −150, country −200, other −100 |
 | **Country** (asymmetric) | exact match +200, wrong country −500, missing when expected −50, present when free +40, missing when free −20 |
-| **Text match** vs the typed query | housenumber match +150, mismatch −300, not typed −150; street recognized +250, very different −80; all words present +300, or as prefixes +200; city in query +40; postcode match +150 (half while being typed); unmatched word −400 each (2 at most); query = city name +700, or its beginning +500; query starting with the whole name of a hamlet +150 |
+| **Text match** vs the typed query | housenumber match +150, mismatch −300, not typed −150; street recognized +250 (+600 more for the typed one, after a house number), very different −80; all words present +300, or as prefixes +200; city in query +40; postcode match +150 (half while being typed); unmatched word −400 each (2 at most); query = city name +700, or its beginning +500; query starting with the whole name of a hamlet +150 |
 | **OSM signals** | building +80, highway +60, place +20, residential value +30 |
 | **OSM noise penalty** | tourism/historic/railway/natural/waterway −150, leisure −120, amenity/man_made −80, shop/office/craft −60 |
 | **Checkout rules** | neither street nor number (city, locality and district exempted) −250; street without city −80; `house` without a number (bus stop, named building) −250 |

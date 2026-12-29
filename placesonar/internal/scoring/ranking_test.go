@@ -166,6 +166,44 @@ func TestRankingCases(t *testing.T) {
 	}
 }
 
+// TestTypedStreetFirst: Photon and the BAN return the streets whose name contains
+// the typed one, and those of a district of that name. With a known number, they
+// must neither outrank the typed street nor push it out of the list.
+func TestTypedStreetFirst(t *testing.T) {
+	const paris1, paris8 = "75001", "75008"
+	exact, faubourg := pStreet("Rue Saint-Honoré", paris1, "Paris"), "Rue du Faubourg Saint-Honoré"
+	crowd := []photon.Feature{pBuilding("14", faubourg, paris8, "Paris"), pBuilding("14", "Rue du Marché Saint-Honoré", paris1, "Paris")}
+	for i := range maxResults {
+		f := pBuilding("14", "Rue "+string(rune('A'+i))+"xx", paris8, "Paris")
+		f.Properties.Locality = "Faubourg Saint-Honoré"
+		crowd = append(crowd, f)
+	}
+	bare := pStreet("Saint-Honoré", paris1, "Paris") // a street without a type
+	for _, c := range []struct {
+		name, query string
+		features    []photon.Feature
+		want        string
+	}{
+		{"number unknown", "14 rue saint honore paris", append(crowd, exact), "14 Rue Saint-Honoré, 75001 Paris, France"},
+		{"with the postcode", "14 rue saint-honoré 75001 paris", append(crowd, exact), "14 Rue Saint-Honoré, 75001 Paris, France"},
+		{"city being typed", "14 rue saint honore par", append(crowd, exact), "14 Rue Saint-Honoré, 75001 Paris, France"},
+		{"type shortened", "14 r. saint honore paris", append(crowd, exact), "14 Rue Saint-Honoré, 75001 Paris, France"},
+		{"no number", "rue saint honore paris", append([]photon.Feature{pStreet(faubourg, paris8, "Paris")}, exact), "Rue Saint-Honoré, 75001 Paris, France"},
+		{"number known", "14 rue saint honore paris", append(crowd, exact, pHouse("14", "Rue Saint-Honoré", paris8, "Paris")), "14 Rue Saint-Honoré, 75008 Paris, France"},
+		{"the longer street is typed", "14 rue du faubourg saint honore paris", append(crowd, exact), "14 " + faubourg + ", 75008 Paris, France"},
+		{"in another city", "14 rue saint honore paris", append([]photon.Feature{pHouse("14", "Rue Saint-Honoré", "78000", "Versailles")}, crowd...), "14 " + faubourg + ", 75008 Paris, France"},
+		{"one word, articles typed", "14 la canebiere marseille", []photon.Feature{pBuilding("14", "Rue de la Canebière", "13001", "Marseille"), pStreet("La Canebière", "13001", "Marseille")}, "14 La Canebière, 13001 Marseille, France"},
+		{"a longer name being typed", "14 route du saule d'", []photon.Feature{pStreet("Route du Saule", "19360", "Cosnac"), pHouse("14", "Route du Saule d'Oingt", "69640", "Ville-sur-Jarnioux")}, "14 Route du Saule d'Oingt, 69640 Ville-sur-Jarnioux, France"},
+		{"a single word typed", "14 route", []photon.Feature{pStreet("Route", "54200", "Bicqueley"), pHouse("14", "Route de Lyon", "69640", "Denicé")}, "14 Route de Lyon, 69640 Denicé, France"},
+		{"one word of a longer name", "14 butte mor", []photon.Feature{pStreet("La Butte", "35540", "Morvan"), pHouse("14", "Butte Mortemart", "75016", "Paris")}, "14 Butte Mortemart, 75016 Paris, France"},
+		{"a city, not the street of that name", "saint honore", []photon.Feature{bare, pCity("Saint-Honoré")}, "Saint-Honoré, France"},
+	} {
+		if got := labels(Rank(c.features, Context{Query: c.query, CountryCode: "fr"})); got[0] != c.want {
+			t.Errorf("%s: got %q, want %q first", c.name, got[:min(3, len(got))], c.want)
+		}
+	}
+}
+
 // TestStreetAndCityFields: the checkout fills its form from these fields.
 func TestStreetAndCityFields(t *testing.T) {
 	st := Rank([]photon.Feature{pStreet("Rue Victor Hugo", "69002", "Lyon")}, Context{Query: "rue victor hugo"})[0]
@@ -314,8 +352,8 @@ func TestQueryReading(t *testing.T) {
 // TestReadmeExampleScore keeps the example of the README true. When it changes,
 // update the README and consider bumping algoVersion.
 func TestReadmeExampleScore(t *testing.T) {
-	if got := Rank([]photon.Feature{houseComplete()}, Context{Query: "12 rue de la paix", CountryCode: "fr"})[0].Score; got != 2090 {
-		t.Errorf("score = %d, want 2090", got)
+	if got := Rank([]photon.Feature{houseComplete()}, Context{Query: "12 rue de la paix", CountryCode: "fr"})[0].Score; got != 2690 {
+		t.Errorf("score = %d, want 2690", got)
 	}
 }
 

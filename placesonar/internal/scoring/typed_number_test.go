@@ -129,6 +129,7 @@ func TestSt(t *testing.T) {
 		{"12 main st st louis", pHouse("12", "Main Street", "63101", "Saint Louis")},
 		{"12 rue st denis", pHouse("12", "Rue Saint-Denis", "75002", "Paris")},
 		{"12 rue pasteur st et", pHouse("12", "Rue Pasteur", "42000", "Saint-Étienne")},
+		{"12 rue pasteur st", pHouse("12", "Rue Pasteur", "67000", "Strasbourg")},
 		{"12 markt st polten", pHouse("12", "Markt", "3100", "Sankt Pölten")},
 		{"12 rue du sacre coeur", pHouse("12", "Rue du Sacré-Cœur", "75018", "Paris")},
 		{"12 hauptstr", pHouse("12", "Hauptstraße", "10827", "Berlin")},
