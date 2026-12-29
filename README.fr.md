@@ -110,7 +110,7 @@ il finit dans les journaux).
       "housenumber": "12", "street": "Rue de la Paix",
       "postcode": "75002", "city": "Paris", "district": null,
       "state": "Île-de-France", "country": "France", "countrycode": "FR",
-      "lat": 48.8689, "lon": 2.3299, "type": "house", "score": 2090
+      "lat": 48.8689, "lon": 2.3299, "type": "house", "score": 2690
     }
   ]
 }
@@ -204,6 +204,10 @@ La requête est lue **au regard de chaque résultat**, car un mot peut jouer des
   `œ`, `ß` ou `ł` correspondent à `oe`, `ss` et `l`.
 - **Mots sans correspondance** : les mots tapés qui ne se trouvent nulle part dans le résultat. C'est ce qui
   maintient `12 rue victor hugo lyon` à Lyon, même quand OpenStreetMap ne connaît de n° 12 qu'ailleurs.
+- **La rue tapée** : ses mots se suivent dans la requête, ou la requête en est le début, et aucun mot tapé ne
+  manque au résultat. `14 rue saint honore paris` donne la rue Saint-Honoré, même signalée
+  `housenumber_unverified`, avant les rues qui contiennent seulement ces mots
+  (`14 Rue du Faubourg Saint-Honoré`). La même rue avec un numéro connu passe toujours en premier.
 
 ### Barème
 
@@ -217,7 +221,7 @@ score = complétude + type_de_couche_photon + pays + correspondance_du_texte + s
 | **Complétude** | numéro +250 (seulement si c'est celui qui a été tapé), rue +200, code postal +120 (toujours pour une ville : les grandes en ont plusieurs), ville +120, code pays +60, coordonnées +80 |
 | **Couche Photon** (`type`) | house +250, street +170, locality +70, city +60, district +30, county −120, state −150, country −200, autre −100 |
 | **Pays** (asymétrique) | correspondance exacte +200, mauvais pays −500, absent alors qu'il est attendu −50, présent sans être demandé +40, absent sans être demandé −20 |
-| **Correspondance du texte** avec la requête tapée | même numéro +150, numéro différent −300, numéro non tapé −150 ; rue reconnue +250, très différente −80 ; tous les mots présents +300, ou comme préfixes +200 ; ville dans la requête +40 ; même code postal +150 (la moitié pendant la frappe) ; mot sans correspondance −400 chacun (2 au plus) ; requête = nom de la ville +700, ou son début +500 ; requête commençant par le nom entier d'un hameau +150 |
+| **Correspondance du texte** avec la requête tapée | même numéro +150, numéro différent −300, numéro non tapé −150 ; rue reconnue +250 (+600 de plus pour celle qui est tapée, après un numéro), très différente −80 ; tous les mots présents +300, ou comme préfixes +200 ; ville dans la requête +40 ; même code postal +150 (la moitié pendant la frappe) ; mot sans correspondance −400 chacun (2 au plus) ; requête = nom de la ville +700, ou son début +500 ; requête commençant par le nom entier d'un hameau +150 |
 | **Signaux OSM** | building +80, highway +60, place +20, valeur residential +30 |
 | **Pénalité de bruit OSM** | tourism/historic/railway/natural/waterway −150, leisure −120, amenity/man_made −80, shop/office/craft −60 |
 | **Règles de commande** | ni rue ni numéro (city, locality et district exemptés) −250 ; rue sans ville −80 ; `house` sans numéro (arrêt de bus, bâtiment nommé) −250 |

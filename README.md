@@ -110,7 +110,7 @@ it ends up in logs).
       "housenumber": "12", "street": "Rue de la Paix",
       "postcode": "75002", "city": "Paris", "district": null,
       "state": "Île-de-France", "country": "France", "countrycode": "FR",
-      "lat": 48.8689, "lon": 2.3299, "type": "house", "score": 2090
+      "lat": 48.8689, "lon": 2.3299, "type": "house", "score": 2690
     }
   ]
 }
