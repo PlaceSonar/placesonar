@@ -1,0 +1,6 @@
+# Secrets & local config
+.env
+
+# Misc
+*.log
+.DS_Store

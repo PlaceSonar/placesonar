@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Fake Photon: serves the VERSION file of the index on :2322.
+
+VERSION "BAD" crashes at startup, "MUTE" never answers. STOP_DELAY is the time
+taken to stop after SIGTERM.
+"""
+import http.server
+import os
+import signal
+import sys
+import time
+
+
+def log(msg):
+    print(f"[java] {msg}", flush=True)
+
+
+def stop(*_):
+    time.sleep(float(os.environ.get("STOP_DELAY", "0")))
+    log(f"stopped cleanly index={version}")
+    os._exit(143)
+
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(version.encode())
+
+    def log_message(self, *_):
+        pass
+
+
+try:
+    version = open("/data/photon_data/VERSION").read().strip()
+except OSError:
+    version = "BAD"
+signal.signal(signal.SIGTERM, stop)
+log(f"starting index={version}")
+if version == "BAD":
+    sys.exit("[java] FATAL: unreadable index")
+if version == "MUTE":
+    while True:
+        time.sleep(1)
+try:
+    server = http.server.ThreadingHTTPServer(("0.0.0.0", 2322), Handler)
+except OSError as err:
+    sys.exit(f"[java] FATAL: {err}")
+log(f"ready index={version}")
+server.serve_forever()
