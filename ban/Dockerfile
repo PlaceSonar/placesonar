@@ -1,11 +1,11 @@
 # Addok, the search engine of the Base Adresse Nationale, for the index that
 # update.sh downloads. See "Base Adresse Nationale" in the README.
-FROM python:3.13-slim-trixie AS build
+FROM python:3.15-slim-trixie AS build
 RUN apt-get update && apt-get install -y --no-install-recommends gcc g++ libc6-dev
 COPY requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
-FROM python:3.13-slim-trixie
+FROM python:3.15-slim-trixie
 COPY --from=build /install /usr/local
 COPY entrypoint.sh /entrypoint.sh
 # The index comes with its addresses in SQLite. Its addok.conf does not say so: Addok
