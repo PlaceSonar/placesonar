@@ -1,3 +1,5 @@
+English | [Français](README.fr.md)
+
 # PlaceSonar — Address autocomplete (Go service + Photon + Redis)
 
 **Self-hosted address autocomplete for checkout forms.** You type the beginning of an address, PlaceSonar
@@ -481,6 +483,7 @@ published Go port.
 ### 1. Configure `.env`
 
 ```bash
+git clone https://github.com/PlaceSonar/placesonar.git
 cd placesonar
 cp .env.example .env
 # set at least: PLACESONAR_HMAC_SECRET (openssl rand -hex 32), PHOTON_HEAP, PLACESONAR_PORT
@@ -500,7 +503,7 @@ recreate `photon` in the meantime, the download would start over.
 
 ```bash
 docker compose ps                                         # all healthy once the index is ready
-docker compose exec placesonar /placesonar -healthcheck   # exit 0 once Redis + Photon are ready
+docker compose exec placesonar /placesonar -healthcheck   # exit 0 once Photon is ready
 
 TOK=$(./scripts/gen-token.sh --server test 600)     # server token: no Origin needed for curl
 curl -s -H "X-PlaceSonar-Token: $TOK" \
