@@ -100,6 +100,7 @@ type Weights struct {
 	// Block 4 — text score (normalized query vs. normalized fields).
 	TextHouseNumberMatch    int
 	TextStreetPrefix        int
+	TextStreetTyped         int // with a house number, the street is the typed one
 	TextAllWords            int
 	TextAllWordsPrefix      int
 	TextCityInQuery         int
@@ -163,6 +164,7 @@ func DefaultWeights() Weights {
 
 		TextHouseNumberMatch:    150,
 		TextStreetPrefix:        250,
+		TextStreetTyped:         600,
 		TextAllWords:            300,
 		TextAllWordsPrefix:      200,
 		TextCityInQuery:         40,
@@ -257,6 +259,7 @@ func WeightsFromEnv() (Weights, error) {
 	// Block 4 — text.
 	envInt("PLACESONAR_W_TEXT_HOUSENUMBER_MATCH", &w.TextHouseNumberMatch)
 	envInt("PLACESONAR_W_TEXT_STREET_PREFIX", &w.TextStreetPrefix)
+	envInt("PLACESONAR_W_TEXT_STREET_TYPED", &w.TextStreetTyped)
 	envInt("PLACESONAR_W_TEXT_ALL_WORDS", &w.TextAllWords)
 	envInt("PLACESONAR_W_TEXT_ALL_WORDS_PREFIX", &w.TextAllWordsPrefix)
 	envInt("PLACESONAR_W_TEXT_CITY_IN_QUERY", &w.TextCityInQuery)
@@ -722,6 +725,13 @@ func scoreText(p photon.Properties, m queryMatch, add func(string, int, string))
 		}
 	}
 
+	// Photon and the BAN also return the streets that only CONTAIN the typed words:
+	// for "14 rue saint honore paris", a known n° 14 rue du Faubourg Saint-Honoré
+	// must not outrank the Rue Saint-Honoré, whose n° 14 is unknown.
+	if m.number != numberUntyped && len(m.unmatched) == 0 && typedStreet(m, textnorm.Normalize(p.Street)) {
+		add("text.street_typed", weights.TextStreetTyped, p.Street)
+	}
+
 	// Every typed word (house number aside) present in the result. An exact match
 	// wins; a prefix match still scores, to reward in-progress typing ("rue de
 	// pasteu" → "Rue Pasteur").
@@ -868,6 +878,36 @@ func joinComma(parts ...string) string {
 // Text helpers. They operate on ALREADY-normalized
 // strings (lowercase, accent-free, words separated by a single space).
 // ----------------------------------------------------------------------------
+
+// typedStreet reports whether the street (normalized) is the typed one: its words
+// follow one another in the query, or the query is their beginning. The type may be
+// shortened ("r saint honore"). A street that merely contains the typed words, "Rue
+// du Faubourg Saint-Honoré", is another one.
+func typedStreet(m queryMatch, street string) bool {
+	typed, name := m.text, strings.Fields(dropStops(street))
+	if len(typed) < 2 || len(name) == 0 {
+		return false // one word tells nothing yet: "14 rue"
+	}
+	if len(name) == 1 {
+		// Too little to tell without the articles: "butte mor" is not "La Butte".
+		return strings.Contains(" "+strings.Join(m.typed, " ")+" ", " "+street+" ")
+	}
+	for i := range typed {
+		n := min(len(name), len(typed)-i)
+		if n < len(name) && i > 0 {
+			return false // the end of the query is the city, not another street
+		}
+		same := true
+		for j, w := range typed[i : i+n] {
+			typing := j == 0 || (i == 0 && j == len(typed)-1)
+			same = same && (w == name[j] || typing && strings.HasPrefix(name[j], w))
+		}
+		if same {
+			return true
+		}
+	}
+	return false
+}
 
 // withoutNumbers drops the words that start with a digit (postcodes).
 func withoutNumbers(words []string) []string {
