@@ -168,7 +168,7 @@ Le service ne se fie **pas** à `osm_key`/`osm_value` seuls : il évalue la capa
 Photon à remplir une **adresse e-commerce livrable**. Le score **ne fait que classer** les résultats ; il ne
 filtre jamais par seuil. C'est la liste triée complète (20 au plus) qui est mise en cache.
 
-### Deux recherches Photon et mise en cache
+### Recherches Photon et mise en cache
 
 - Photon est **toujours interrogé avec `limit=20`**, quel que soit le `limit` du client. Celui-ci ne fait
   que tronquer la liste déjà triée et déjà en cache. → un seul aller-retour vers Photon couvre tous les
@@ -178,6 +178,8 @@ filtre jamais par seuil. C'est la liste triée complète (20 au plus) qui est mi
   Photon simultanées**, la requête complète *et* la requête sans le numéro de tête, puis les **réunit**.
   Sinon (y compris avec un code postal en tête), une seule recherche est lancée. Si seule la seconde
   recherche échoue, le résultat incomplet est servi mais **pas mis en cache**.
+- Quand `q` contient un **complément** (`bâtiment B`), ces recherches se font sans lui, et une de plus se fait
+  avec `q` en entier. La BAN, si elle est activée, est aussi interrogée des deux façons.
 - Des requêtes identiques et simultanées **partagent une seule recherche**, qui se poursuit quand le client
   qui l'a lancée s'en va.
 - Les résultats sont **dédoublonnés** :
@@ -197,6 +199,11 @@ filtre jamais par seuil. C'est la liste triée complète (20 au plus) qui est mi
 La requête est lue **au regard de chaque résultat**, car un mot peut jouer des rôles différents : dans
 `rue du 8 mai 1945`, `8` appartient à la rue, pas à l'adresse.
 
+- **Complément** : ce qui dit où aller une fois à l'adresse est mis de côté avant la recherche, au début de la
+  requête ou après la rue : un élément et son code (`bâtiment B`, `appt 12`, `esc. 2`, `flat 3`), un étage
+  (`2e étage`, `rdc`), ou un nom après `chez`, `résidence`, `immeuble`… `14 rue saint honore paris bâtiment B`
+  donne la même adresse que sans `bâtiment B`. Le complément n'est pas renvoyé. Une rue qui le porte dans son
+  nom (`Résidence du Parc Bâtiment B`) passe en premier.
 - **Numéro** : le nombre placé au début, sinon le premier nombre hors de la rue
   (`Hauptstrasse 12`). `12 bis` = `12bis` ; `12` face à `12 bis` est neutre ; `12-16` couvre 12, 14
   et 16. Les nombres de 5 chiffres ou plus sont des codes postaux.
@@ -223,7 +230,7 @@ score = complétude + type_de_couche_photon + pays + correspondance_du_texte + s
 | **Complétude** | numéro +250 (seulement si c'est celui qui a été tapé), rue +200, code postal +120 (toujours pour une ville : les grandes en ont plusieurs), ville +120, code pays +60, coordonnées +80 |
 | **Couche Photon** (`type`) | house +250, street +170, locality +70, city +60, district +30, county −120, state −150, country −200, autre −100 |
 | **Pays** (asymétrique) | correspondance exacte +200, mauvais pays −500, absent alors qu'il est attendu −50, présent sans être demandé +40, absent sans être demandé −20 |
-| **Correspondance du texte** avec la requête tapée | même numéro +150, numéro différent −300, numéro non tapé −150 ; rue reconnue +250 (+600 de plus pour celle qui est tapée, après un numéro), très différente −80 ; tous les mots présents +300, ou comme préfixes +200 ; ville dans la requête +40 ; même code postal +150 (la moitié pendant la frappe) ; mot sans correspondance −400 chacun (2 au plus) ; requête = nom de la ville +700, ou son début +500 ; requête commençant par le nom entier d'un hameau +150 |
+| **Correspondance du texte** avec la requête tapée | même numéro +150, numéro différent −300, numéro non tapé −150 ; rue reconnue +250 (+600 de plus pour celle qui est tapée, après un numéro), très différente −80 ; tous les mots présents +300, ou comme préfixes +200 ; ville dans la requête +40 ; même code postal +150 (la moitié pendant la frappe) ; mot sans correspondance −400 chacun (2 au plus) ; requête = nom de la ville +700, ou son début +500 ; requête commençant par le nom entier d'un hameau +150 ; rue qui porte le complément tapé dans son nom +1300 |
 | **Signaux OSM** | building +80, highway +60, place +20, valeur residential +30 |
 | **Pénalité de bruit OSM** | tourism/historic/railway/natural/waterway −150, leisure −120, amenity/man_made −80, shop/office/craft −60 |
 | **Règles de commande** | ni rue ni numéro (city, locality et district exemptés) −250 ; rue sans ville −80 ; `house` sans numéro (arrêt de bus, bâtiment nommé) −250 |

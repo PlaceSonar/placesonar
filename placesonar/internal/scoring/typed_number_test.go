@@ -144,3 +144,36 @@ func TestSt(t *testing.T) {
 		t.Errorf("%+v", s.Breakdown)
 	}
 }
+
+// TestTypedComplement: the BAN has streets named after a building. The complement,
+// left out of the query, still tells them apart.
+func TestTypedComplement(t *testing.T) {
+	features := []photon.Feature{
+		pStreet("Résidence du Parc Bâtiment A", "87200", "Saint-Junien"),
+		pStreet("Résidence du Parc Bâtiment B", "87200", "Saint-Junien"),
+		pStreet("Résidence du Parc", "87200", "Saint-Junien"),
+	}
+	c := Context{Query: "12 residence du parc 87200 saint junien", Complement: "batiment b",
+		Typed: "12 residence du parc batiment b 87200 saint junien"}
+	if got := Rank(features, c)[0].Label; got != "12 Résidence du Parc Bâtiment B, 87200 Saint-Junien, France" {
+		t.Errorf("first: %q", got)
+	}
+}
+
+// TestTypedComplement_City: without a comma, a name takes the city along.
+func TestTypedComplement_City(t *testing.T) {
+	features := []photon.Feature{
+		pStreet("Rue Alain", "35000", "Rennes"),
+		pStreet("Rue Alain", "93260", "Les Lilas"),
+		pStreet("Rue Alain", "75014", "Paris"),
+	}
+	for complement, want := range map[string]string{
+		"chez Dupont Paris":   "11 Rue Alain, 75014 Paris, France",
+		"résidence les Lilas": "11 Rue Alain, 35000 Rennes, France",
+	} {
+		c := Context{Query: "11 rue alain", Complement: complement, Typed: "11 rue alain " + complement}
+		if got := Rank(features, c)[0].Label; got != want {
+			t.Errorf("%s: first %q, want %q", complement, got, want)
+		}
+	}
+}
