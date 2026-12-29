@@ -9,7 +9,7 @@ import (
 )
 
 // Config holds the service configuration, loaded from the PLACESONAR_*
-// environment variables (see SPEC §4).
+// environment variables.
 type Config struct {
 	ListenAddr     string
 	HMACSecret     string
@@ -44,7 +44,7 @@ type Config struct {
 	RateIP   int
 }
 
-// Default values (SPEC §4). Centralized to remain the single source of truth.
+// Default values. Centralized to remain the single source of truth.
 const (
 	defaultListenAddr       = ":8080"
 	defaultPhotonURL        = "http://127.0.0.1:2322"
@@ -67,19 +67,19 @@ const (
 	defaultPhotonLayers         = "street,house,locality,city"
 	defaultPhotonExcludeOSMTags = "amenity,shop,tourism,man_made,railway"
 
-	// Clamp bounds for the limits (SPEC §2: limit is bounded 1 -> 20; Photon is
-	// always queried with limit=20).
+	// Clamp bounds for the limits (1 -> 20; Photon is always queried
+	// with limit=20).
 	minLimit = 1
 	maxLimit = 20
 )
 
 // ErrMissingHMACSecret is returned by Load when PLACESONAR_HMAC_SECRET is empty:
-// the primary HMAC secret is required (SPEC §4).
+// the primary HMAC secret is required.
 var ErrMissingHMACSecret = errors.New("config: PLACESONAR_HMAC_SECRET is required")
 
 // Load builds the configuration from the environment.
 //
-// It reads the PLACESONAR_* variables applying the SPEC §4 defaults, parses
+// It reads the PLACESONAR_* variables applying the defaults, parses
 // durations (time.ParseDuration) and the Photon timeout (integer
 // milliseconds), clamps the limits to 1..20, and returns an error when the
 // primary HMAC secret is missing.
@@ -100,7 +100,7 @@ func Load() (Config, error) {
 
 	var err error
 
-	// Photon timeout: integer milliseconds (SPEC §4).
+	// Photon timeout: integer milliseconds.
 	timeoutMS, err := getInt("PLACESONAR_PHOTON_TIMEOUT_MS", defaultPhotonTimeoutMS)
 	if err != nil {
 		return Config{}, err

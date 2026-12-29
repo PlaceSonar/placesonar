@@ -13,7 +13,7 @@ import (
 // Version. Configure recomputes it at startup from the effective weights and
 // the cacheSalt (e.g. the Photon filters). It versions the cache key: any
 // change to the scoring scale OR to the filters automatically invalidates the
-// stale cache (see SPEC §10).
+// stale cache.
 var Version = computeVersion(DefaultWeights(), "")
 
 // algoVersion versions the scoring/output LOGIC (address deduplication, double

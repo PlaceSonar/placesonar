@@ -1,5 +1,4 @@
-// Package auth verifies HMAC tokens (faithful to the historical njs, see
-// SPEC ADAPTATION 1).
+// Package auth verifies HMAC tokens.
 //
 // Token format: base64url(payloadJSON) "." base64url(HMAC_SHA256(secret, p))
 // where p is the FIRST base64url-encoded segment. The HMAC covers the encoded
@@ -52,7 +51,7 @@ func NewVerifier(primary, prev string) *Verifier {
 	}
 }
 
-// sign computes base64url(HMAC_SHA256(secret, p)) without padding, like the njs.
+// sign computes base64url(HMAC_SHA256(secret, p)) without padding.
 func sign(secret []byte, p string) string {
 	mac := hmac.New(sha256.New, secret)
 	mac.Write([]byte(p))
@@ -64,9 +63,8 @@ func sign(secret []byte, p string) string {
 // The contract fixes Sid as json.Number, but sid is NEVER compared and may
 // arrive either as a JSON string (the scripts/gen-token.sh case: "sid":"demo")
 // or as a JSON number ("sid":4242). A direct json.Unmarshal into json.Number
-// would fail on the string form and wrongly fail the whole verification (the
-// njs, for its part, accepts any sid). So we decode sid into a RawMessage and
-// strip the surrounding quotes, if any, before storing it in json.Number. The
+// would fail on the string form and wrongly fail the whole verification. So
+// we decode sid into a RawMessage and strip the surrounding quotes, if any, before storing it in json.Number. The
 // other fields are decoded normally.
 func decodePayload(raw []byte) (Payload, error) {
 	var aux struct {
@@ -101,8 +99,7 @@ func decodePayload(raw []byte) (Payload, error) {
 
 // Verify validates the signature, the expiration, and depending on aud the
 // Origin or the IP. Fail-closed: any error (segmentation, base64url decoding,
-// JSON) returns (nil, false). Faithfully reproduces the semantics of the njs
-// verify().
+// JSON) returns (nil, false).
 func (v *Verifier) Verify(token, origin, clientIP string) (*Payload, bool) {
 	if token == "" {
 		return nil, false

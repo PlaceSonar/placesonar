@@ -77,7 +77,7 @@ func TestVerify_BrowserMissingOrigin(t *testing.T) {
 }
 
 func TestVerify_BrowserEmptyPayloadOrigin(t *testing.T) {
-	// payload.o empty AND Origin empty: the njs rejects (!payload.o), so do we.
+	// payload.o empty AND Origin empty must not count as a match.
 	v := newVerifierAt(testSecret, "", nowTest)
 	tok := mintToken(testSecret, `{"o":"","sid":"shop123","exp":1700000600}`)
 

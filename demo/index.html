@@ -1,13 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>PlaceSonar — Console /suggestion</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Spline+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<title>PlaceSonar — /suggestion console</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='15' fill='none' stroke='%23f2a64d' stroke-width='4'/%3E%3Ccircle cx='20' cy='20' r='5' fill='%23f2a64d'/%3E%3C/svg%3E" />
 
 <style>
 :root{
@@ -29,12 +26,13 @@
   --blue:#6fb6ef;
   --blue-soft:rgba(111,182,239,.12);
   --r:10px;
-  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
-  --display:'Bricolage Grotesque',system-ui,sans-serif;
-  --sans:'Spline Sans',system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  --display:system-ui,sans-serif;
+  --sans:system-ui,sans-serif;
 }
 
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{
   margin:0;
@@ -107,9 +105,9 @@ body{
 
 .layout{flex:1;display:grid;grid-template-columns:minmax(360px,420px) 1fr;min-height:0}
 
-/* ---------- main (pleine largeur : résultats + debug) ---------- */
+/* ---------- main (full width: results + debug) ---------- */
 .main{display:flex;min-height:0;min-width:0;overflow:hidden;padding:16px 18px}
-/* deux cadres côte à côte : Suggestions | Debug (toutes sections visibles) */
+/* two panes side by side: Suggestions | Debug (every section visible) */
 .panes{display:flex;gap:14px;flex:1;min-height:0;min-width:0;width:100%}
 .pane{display:flex;flex-direction:column;min-height:0;min-width:0;
   border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
@@ -306,7 +304,7 @@ pre.json.show{display:block}
 .dbg-pane{display:block;border-top:1px solid var(--line)}
 .dbg-pane:first-child{border-top:0}
 .dbg-pane:empty{display:none}
-/* ---------- debug : lisibilité (chips, sections repliables, filtres) ---------- */
+/* ---------- debug: readability (chips, foldable sections, filters) ---------- */
 .dbg-note b{color:var(--paper)}
 .dbg-sec h4 .h4-sub{margin-left:auto;font-weight:400;font-size:9px;font-family:var(--mono);color:var(--muted-2);text-transform:none;letter-spacing:0}
 .dbg-stats{display:flex;flex-wrap:wrap;gap:8px;padding:13px 14px}
@@ -424,11 +422,12 @@ details.fold>summary .cnt{margin-left:auto;font-family:var(--mono);font-weight:4
         </g>
         <circle cx="20" cy="20" r="3.2" fill="currentColor" stroke="none"/>
       </svg>
-      <h1>PLACE<b>SONAR</b> <small>// console&nbsp;/suggestion</small></h1>
+      <h1><span>PLACE<b>SONAR</b></span> <small>// console&nbsp;/suggestion</small></h1>
     </div>
     <div class="topbar-right">
+      <button type="button" class="card-toggle" id="uiLang" title="Français / English">FR</button>
       <div class="latency" id="latency" hidden>
-        <span class="lbl">Latence</span>
+        <span class="lbl" data-t="latency">Latency</span>
         <span class="lval" id="latVal">—</span>
       </div>
       <div class="endpoint">
@@ -441,69 +440,69 @@ details.fold>summary .cnt{margin-left:auto;font-family:var(--mono);font-weight:4
   <div class="layout">
     <aside class="sidebar">
 
-      <!-- Connexion -->
+      <!-- Connection -->
       <section class="card c1" id="connCard">
         <div class="card-head">
-          <h2>Authentification</h2>
-          <button type="button" class="card-toggle" id="connToggle" aria-expanded="true">Masquer</button>
+          <h2 data-t="auth">Authentication</h2>
+          <button type="button" class="card-toggle" id="connToggle" aria-expanded="true" data-t="Hide">Hide</button>
         </div>
         <button type="button" class="conn-summary" id="connSummary" hidden>
           <span class="cs-dot" id="csDot"></span>
-          <span class="cs-txt"><b id="csUrl">token serveur</b><i id="csToken">—</i></span>
-          <span class="cs-edit">Modifier</span>
+          <span class="cs-txt"><b id="csUrl">server token</b><i id="csToken">—</i></span>
+          <span class="cs-edit" data-t="Edit">Edit</span>
         </button>
         <div class="conn-body" id="connBody">
           <label class="field">
-            <span>Token serveur <em>X-PlaceSonar-Token · aud:server</em></span>
+            <span data-t="server-token">Server token <em>X-PlaceSonar-Token · aud:server</em></span>
             <textarea id="token" spellcheck="false" autocomplete="off" data-form-type="other" data-lpignore="true" data-1p-ignore data-bwignore placeholder="base64url(payload).base64url(signature)"></textarea>
           </label>
 
           <details class="help" id="tokenHelp">
-            <summary>Aide — pourquoi un token serveur ?</summary>
+            <summary data-t="help-title">Help — why a server token?</summary>
             <div class="body">
-              Cette démo est servie <b>same-origin</b> (à la racine, devant le service Go).
-              Un token <b>navigateur</b> ne marche que depuis l'adresse pour laquelle il est signé, et il est
-              soumis aux quotas. Un token <b>serveur</b> (<code>aud:server</code>) marche partout et sans quota.
-              Générez-le côté serveur (le secret HMAC est dans <code>.env</code>) :
+              <span data-t="help-1">This page is served from the <b>same origin</b> as the Go service.
+              A <b>browser</b> token only works from the address it was signed for, and it is subject to the
+              quotas. A <b>server</b> token (<code>aud:server</code>) works from anywhere, without quota.
+              Generate it on the server (the HMAC secret is in <code>.env</code>):</span>
               <div class="cmd"><span id="genCmd">scripts/gen-token.sh --server demo 3600</span>
-                <button type="button" data-copy="#genCmd">copier</button></div>
-              Collez la 1<sup>re</sup> ligne (le token) ci-dessus. Il est envoyé dans l'en-tête
-              <code>X-PlaceSonar-Token</code> et conservé dans le <code>localStorage</code> de ce navigateur.
-              <b>Un token serveur fuité fonctionne de partout</b> jusqu'à son expiration : ne l'embarquez jamais en prod côté navigateur.
+                <button type="button" data-copy="#genCmd" data-t="copy">copy</button></div>
+              <span data-t="help-2">Paste the first line (the token) above. It is sent in the
+              <code>X-PlaceSonar-Token</code> header and kept in the <code>localStorage</code> of this browser.
+              <b>A leaked server token works from anywhere</b> until it expires: never ship one to a real web page.</span>
             </div>
           </details>
         </div>
       </section>
 
-      <!-- Requête -->
+      <!-- Request -->
       <section class="card c2">
-        <h2>Recherche d'adresse</h2>
+        <h2 data-t="search">Address search</h2>
 
         <div class="ac-box">
-          <input id="ac" type="text" autocomplete="off" spellcheck="false" placeholder="Tapez : 12 rue de la paix…" />
+          <input id="ac" type="text" autocomplete="off" spellcheck="false" placeholder="Type: 12 rue de la paix…" data-t-placeholder="placeholder" />
           <span class="ac-spin" id="acSpin" hidden></span>
         </div>
 
         <div class="ac-controls">
           <div class="row three" style="margin-top:12px">
-            <label class="field" style="margin:0"><span>Langue</span>
+            <label class="field" style="margin:0"><span data-t="language">Language</span>
               <select id="lang"><option value="">auto</option><option value="fr">fr</option><option value="en">en</option><option value="de">de</option></select></label>
-            <label class="field" style="margin:0"><span>Pays <em>cc</em></span>
+            <label class="field" style="margin:0"><span data-t="country">Country <em>cc</em></span>
               <input id="countrycode" type="text" spellcheck="false" placeholder="fr" maxlength="2" /></label>
-            <label class="field" style="margin:0"><span>Limit</span>
+            <label class="field" style="margin:0"><span data-t="limit">Limit</span>
               <select id="limit"><option>8</option><option>5</option><option>3</option><option>10</option><option>1</option><option>20</option></select></label>
           </div>
-          <label class="chk"><input type="checkbox" id="debugChk" checked /><span>Appeler en <code>debug=1</code> : expose les <b>filtres envoyés à Photon</b>, les résultats <b>non triés</b> et le <b>détail des points</b> par résultat.</span></label>
+          <label class="chk"><input type="checkbox" id="debugChk" checked /><span data-t="debug">Call with <code>debug=1</code>: shows the <b>filters sent to Photon</b>, the <b>unsorted</b> results and the <b>points</b> of each result.</span></label>
         </div>
 
-        <p class="ac-hint-text">Chaque frappe (<b>≥3 car.</b>) appelle <code>GET /suggestion</code> — anti-rebond <b>250 ms</b>, requête précédente annulée (AbortController). Cliquez une suggestion pour déplier le <b>détail de ses points</b>.</p>
-        <p class="osm-credit">Données : <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© contributeurs OpenStreetMap</a>, <a href="https://adresse.data.gouv.fr" target="_blank" rel="noopener">Base Adresse Nationale</a></p>
+        <p class="ac-hint-text" data-t="hint">Each keystroke (<b>≥3 chars</b>) calls <code>GET /suggestion</code> — <b>250 ms</b> debounce, previous request aborted. Click a suggestion to unfold <b>how it got its points</b>.</p>
+        <p class="osm-credit"><span data-t="data">Data:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>, <a href="https://adresse.data.gouv.fr" target="_blank" rel="noopener">Base Adresse Nationale</a></p>
       </section>
 
-      <!-- Diagnostic -->
+      <!-- Readout -->
       <div class="readout" id="readout">
-        <div class="cell"><div class="k">Statut</div><div class="v" id="rStatus">—</div></div>
-        <div class="cell"><div class="k">Latence</div><div class="v" id="rTime">—</div></div>
+        <div class="cell"><div class="k" data-t="status">Status</div><div class="v" id="rStatus">—</div></div>
+        <div class="cell"><div class="k" data-t="latency">Latency</div><div class="v" id="rTime">—</div></div>
         <div class="cell"><div class="k">Cache</div><div class="v" id="rCache">—</div></div>
         <div class="cell"><div class="k">Suggestions</div><div class="v" id="rCount">—</div></div>
       </div>
@@ -513,26 +512,26 @@ details.fold>summary .cnt{margin-left:auto;font-family:var(--mono);font-weight:4
 
     <main class="main">
       <div class="panes">
-        <!-- Cadre Suggestions -->
+        <!-- Suggestions pane -->
         <section class="pane pane-sugg">
           <div class="pane-head"><span class="pt">Suggestions</span><span class="ps" id="resCount"></span></div>
           <div class="pane-body">
             <div class="results" id="results">
               <div class="empty">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-                <div>Aucune requête lancée.<br>Saisissez une adresse (≥3 caractères) à gauche.</div>
+                <div data-t="none-yet">No request yet.<br>Type an address (≥3 characters) on the left.</div>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- Cadre Debug : toutes les sections visibles simultanément -->
+        <!-- Debug pane: every section visible at once -->
         <section class="pane pane-debug">
-          <div class="pane-head"><span class="pt">Debug</span><span class="ps">requête · en-têtes · réponse · JSON · curl · scoring</span></div>
+          <div class="pane-head"><span class="pt">Debug</span><span class="ps" data-t="debug-parts">request · headers · response · JSON · curl · scoring</span></div>
           <div class="pane-body">
             <div class="debug" id="debug">
               <div class="dbg-panes" id="dbgPanes">
-                <div class="dbg-pane" data-dpane="req"><div class="dbg-empty">Lancez une recherche : requête, en-têtes, réponse, JSON, curl et scoring s'afficheront tous ici.</div></div>
+                <div class="dbg-pane" data-dpane="req"><div class="dbg-empty" data-t="debug-empty">Start a search: request, headers, response, JSON, curl and scoring all show up here.</div></div>
                 <div class="dbg-pane" data-dpane="headers"></div>
                 <div class="dbg-pane" data-dpane="resp"></div>
                 <div class="dbg-pane" data-dpane="json"></div>
@@ -553,6 +552,106 @@ details.fold>summary .cnt{margin-left:auto;font-family:var(--mono);font-weight:4
   const $ = (s)=>document.querySelector(s);
   const $$ = (s)=>Array.from(document.querySelectorAll(s));
   const LS = "placesonar.suggestion.demo.v1";
+
+  // ---------- language: English in the page, French here ----------
+  const FR = {
+    "Photon URLs": "URL Photon",
+    "latency": "Latence",
+    "auth": "Authentification",
+    "Hide": "Masquer",
+    "server-token": "Token serveur <em>X-PlaceSonar-Token · aud:server</em>",
+    "help-title": "Aide — pourquoi un token serveur ?",
+    "help-1": "Cette démo est servie <b>same-origin</b> (à la racine, devant le service Go). Un token <b>navigateur</b> ne marche que depuis l'adresse pour laquelle il est signé, et il est soumis aux quotas. Un token <b>serveur</b> (<code>aud:server</code>) marche partout et sans quota. Générez-le côté serveur (le secret HMAC est dans <code>.env</code>) :",
+    "copy": "copier",
+    "help-2": "Collez la 1<sup>re</sup> ligne (le token) ci-dessus. Il est envoyé dans l'en-tête <code>X-PlaceSonar-Token</code> et conservé dans le <code>localStorage</code> de ce navigateur. <b>Un token serveur fuité fonctionne de partout</b> jusqu'à son expiration : ne l'embarquez jamais en prod côté navigateur.",
+    "search": "Recherche d'adresse",
+    "placeholder": "Tapez : 12 rue de la paix…",
+    "language": "Langue",
+    "country": "Pays <em>cc</em>",
+    "limit": "Limite",
+    "debug": "Appeler en <code>debug=1</code> : expose les <b>filtres envoyés à Photon</b>, les résultats <b>non triés</b> et le <b>détail des points</b> par résultat.",
+    "hint": "Chaque frappe (<b>≥3 car.</b>) appelle <code>GET /suggestion</code> — anti-rebond <b>250 ms</b>, requête précédente annulée (AbortController). Cliquez une suggestion pour déplier le <b>détail de ses points</b>.",
+    "data": "Données :",
+    "status": "Statut",
+    "none-yet": "Aucune requête lancée.<br>Saisissez une adresse (≥3 caractères) à gauche.",
+    "debug-parts": "requête · en-têtes · réponse · JSON · curl · scoring",
+    "debug-empty": "Lancez une recherche : requête, en-têtes, réponse, JSON, curl et scoring s'afficheront tous ici.",
+    "copied ✓": "copié ✓",
+    "<b>401 — token refused.</b> Missing, invalid or expired. This page needs a <b>server token</b> (<code>aud:server</code>). Generate one:": "<b>401 — token refusé.</b> Token absent, invalide ou expiré. Cette démo exige un <b>token serveur</b> (<code>aud:server</code>). Générez-en un :",
+    "then paste it in <b>Authentication</b>.": "puis collez-le dans <b>Authentification</b>.",
+    "<b>400 — invalid request.</b> <code>q</code> is empty or too long (over 120 characters).": "<b>400 — requête invalide.</b> <code>q</code> vide après trim, ou trop long (&gt; ~120 car.), ou paramètre malformé.",
+    "<b>502 — Photon unreachable.</b> It does not answer, or it is still downloading its index.": "<b>502 — Photon injoignable.</b> Il ne répond pas, ou télécharge encore son index.",
+    "<b>504 — Photon too slow.</b> Try again.": "<b>504 — Photon trop lent.</b> Délai dépassé (timeout). Réessayez.",
+    "<b>503 — overloaded.</b> Too many searches in progress. Try again.": "<b>503 — surcharge.</b> Trop de recherches en cours. Réessayez.",
+    "<b>429 — quota exceeded.</b> Server tokens have none.": "<b>429 — quota dépassé.</b> Les tokens serveur n'en ont pas.",
+    "unexpected answer.": "réponse inattendue.",
+    "no parameter": "aucun paramètre",
+    "Request": "Requête",
+    "Photon filters": "Filtres Photon",
+    "searches": "recherches",
+    "Photon searches combined (whole input, and input without its leading number), then deduplicated before the scoring.": "recherches Photon combinées (saisie complète + saisie sans le numéro de tête), puis dédoublonnées avant scoring.",
+    "✓ Included": "✓ Inclus",
+    "✕ Excluded": "✕ Exclus",
+    "are added by the service.": "sont ajoutés par le service.",
+    "<code>photon_requests</code> is missing.": "<code>photon_requests</code> absent.",
+    "tick <b>debug</b> to see the filters sent to Photon.": "cochez <b>debug</b> pour voir les filtres envoyés à Photon.",
+    "chars": "car.",
+    "no header (no token)": "aucun en-tête (token manquant)",
+    "valid for": "valide encore",
+    "expired for": "expiré depuis",
+    "⚠ browser token: only accepted when it is signed for the address of this page. Generate one with <code>--server</code>.": "⚠ token navigateur : accepté seulement s'il est signé pour l'adresse de cette page. Générez <code>--server</code>.",
+    "Decoded token": "Token décodé",
+    "exp (relative)": "exp (relatif)",
+    "unreadable — paste the first line of gen-token.sh": "format illisible — collez la 1<sup>re</sup> ligne de gen-token.sh",
+    "no token.": "aucun token saisi.",
+    "Headers sent": "En-têtes envoyés",
+    "Same origin: no <code>Origin</code> header → server token.": "Same-origin : pas d'en-tête <code>Origin</code> → token serveur.",
+    "Response headers": "En-têtes de réponse",
+    "none": "aucun",
+    "Cache key": "Clé de cache",
+    "Error": "Erreur",
+    "(empty body — 204?)": "(corps vide — 204 ?)",
+    "JSON of the answer": "JSON de la réponse",
+    "UNSORTED Photon results": "Résultats Photon NON triés",
+    "Raw order of Photon. The service scores then <b>sorts</b> them → <code>suggestions</code>.": "Ordre brut de Photon (avant scoring). Le service les score puis <b>trie</b> → tableau <code>suggestions</code>.",
+    "Reproduce — curl": "Reproduire — curl",
+    "No <code>Origin</code> header (server token). <code>-i</code> = status and headers.": "Pas d'en-tête <code>Origin</code> (token serveur). <code>-i</code> = statut + en-têtes.",
+    "No suggestion to detail.": "Aucune suggestion à détailler.",
+    "204 — nothing found.": "204 — rien trouvé.",
+    "Start a search that finds something.": "Lancez une recherche qui aboutit.",
+    "score_breakdown is empty (was debug=1 sent?)": "score_breakdown vide (le service renvoie-t-il bien debug=1 ?)",
+    "Request failed — see the Debug pane.": "Échec de la requête — voir le cadre Debug.",
+    "No suggestion for this input.": "Aucune suggestion pour cette saisie.",
+    "OpenStreetMap knows the street, not this number": "OpenStreetMap connaît la rue, pas ce numéro",
+    "unverified no.": "n° non vérifié",
+    "no rule.": "aucune règle.",
+    "Tick <b>debug</b> (left panel) to see the points.": "Cochez <b>debug</b> (panneau de gauche) pour voir le détail des points.",
+    "deliverability score": "score de livrabilité",
+    "details": "détail",
+    "Type an address (≥3 characters) to start a search.": "Saisissez une adresse (≥3 caractères) pour lancer une recherche.",
+    "<b>Network failure.</b> Is the service up?": "<b>Échec réseau.</b> Le service est-il démarré ?",
+    "server token": "token serveur",
+    "browser token": "token navigateur",
+    "expires in": "expire dans",
+    "EXPIRED": "EXPIRÉ",
+    "no token": "aucun token",
+    "requests will get a 401 — see Help": "401 garanti — voir Aide",
+    "Edit": "Modifier"
+  };
+  const LS_LANG = "placesonar.demo.lang";
+  let french = false;
+  try{ french = (localStorage.getItem(LS_LANG) || navigator.language || "").startsWith("fr"); }catch(e){}
+  function t(en){ return french && FR[en] || en; }
+  if(french){
+    document.documentElement.lang = "fr";
+    $$("[data-t]").forEach(el=>{ el.innerHTML = t(el.dataset.t); });
+    $$("[data-t-placeholder]").forEach(el=>{ el.placeholder = t(el.dataset.tPlaceholder); });
+  }
+  $("#uiLang").textContent = french ? "EN" : "FR";
+  $("#uiLang").addEventListener("click", ()=>{
+    try{ localStorage.setItem(LS_LANG, french ? "en" : "fr"); }catch(e){}
+    location.reload();
+  });
 
   // Prevent password managers and autofill from filling the token.
   $$('input, textarea').forEach(el=>{
@@ -579,6 +678,10 @@ details.fold>summary .cnt{margin-left:auto;font-family:var(--mono);font-weight:4
     if(saved.limit!=null) limitEl.value = saved.limit;
     if(saved.debug!=null) debugEl.checked = !!saved.debug;
   }catch(e){}
+  // Link printed by scripts/quickstart.sh: the token is in the fragment, which the
+  // browser never sends, and leaves the address bar at once.
+  const linked = new URLSearchParams(location.hash.slice(1)).get("token");
+  if(linked){ tokenEl.value = linked; history.replaceState(null, "", location.pathname); persist(); }
   function persist(){
     try{ localStorage.setItem(LS, JSON.stringify({
       token:tokenEl.value.trim(), lang:langEl.value, cc:ccEl.value.trim(), limit:limitEl.value, debug:debugEl.checked
@@ -589,7 +692,7 @@ details.fold>summary .cnt{margin-left:auto;font-family:var(--mono);font-weight:4
   // ---------- copy buttons ----------
   $$("[data-copy]").forEach(b=>b.addEventListener("click", async ()=>{
     const txt = $(b.dataset.copy).textContent;
-    try{ await navigator.clipboard.writeText(txt); b.textContent="copié ✓"; setTimeout(()=>b.textContent="copier",1400);}catch(e){}
+    try{ await navigator.clipboard.writeText(txt); b.textContent=t("copied ✓"); setTimeout(()=>b.textContent=t("copy"),1400);}catch(e){}
   }));
 
   // Suggestions and Debug are always shown side by side: no toggle
@@ -630,19 +733,19 @@ details.fold>summary .cnt{margin-left:auto;font-family:var(--mono);font-weight:4
   function clearAlert(){ const a=$("#alert"); a.className="alert"; a.innerHTML=""; }
   function showAlert(html, kind){ const a=$("#alert"); a.className="alert show "+(kind||""); a.innerHTML=html; }
 
-  // Map the Go service error codes (SPEC §2) to clear messages.
+  // Map the Go service error codes to clear messages.
   function statusHint(status, body){
     let snippet = (body||"").trim().slice(0,240);
     snippet = snippet ? `<br><code>${esc(snippet)}</code>` : "";
-    if (status===401) return [`<b>401 — token refusé.</b> Token absent, invalide ou expiré. `+
-      `Cette démo exige un <b>token serveur</b> (<code>aud:server</code>). Générez-en un :`+
+    if (status===401) return [`${t("<b>401 — token refused.</b> Missing, invalid or expired. This page needs a <b>server token</b> (<code>aud:server</code>). Generate one:")}`+
       `<div class="cmd"><span>scripts/gen-token.sh --server demo 3600</span></div>`+
-      `puis collez-le dans <b>Authentification</b>.`+snippet, "amber"];
-    if (status===400) return [`<b>400 — requête invalide.</b> <code>q</code> vide après trim, ou trop long (&gt; ~120 car.), ou paramètre malformé.`+snippet, "amber"];
-    if (status===502) return [`<b>502 — Photon injoignable.</b> Le backend ne répond pas ou renvoie une réponse illisible.`+snippet, ""];
-    if (status===504) return [`<b>504 — Photon trop lent.</b> Délai dépassé (timeout). Réessayez.`+snippet, ""];
-    if (status===503) return [`<b>503 — service indisponible.</b> Photon démarre encore ou l'index n'est pas prêt.`+snippet, ""];
-    return [`<b>${status}</b> — réponse inattendue.`+snippet, ""];
+      `${t("then paste it in <b>Authentication</b>.")}`+snippet, "amber"];
+    if (status===400) return [`${t("<b>400 — invalid request.</b> <code>q</code> is empty or too long (over 120 characters).")}`+snippet, "amber"];
+    if (status===502) return [`${t("<b>502 — Photon unreachable.</b> It does not answer, or it is still downloading its index.")}`+snippet, ""];
+    if (status===504) return [`${t("<b>504 — Photon too slow.</b> Try again.")}`+snippet, ""];
+    if (status===503) return [`${t("<b>503 — overloaded.</b> Too many searches in progress. Try again.")}`+snippet, ""];
+    if (status===429) return [`${t("<b>429 — quota exceeded.</b> Server tokens have none.")}`+snippet, "amber"];
+    return [`<b>${status}</b> — ${t("unexpected answer.")}`+snippet, ""];
   }
 
   // ====================================================================
@@ -699,8 +802,8 @@ details.fold>summary .cnt{margin-left:auto;font-family:var(--mono);font-weight:4
     // --- req: /suggestion request + Photon filters (included / excluded) ---
     const qp = d.params.length
       ? `<div class="dbg-kv">${d.params.map(([k,v])=>`<span class="k">${esc(k)}</span><span class="v ${k==="debug"?"mint":""}">${esc(v)}</span>`).join("")}</div>`
-      : `<div class="dbg-note">aucun paramètre</div>`;
-    let reqSec = `<div class="dbg-sec"><h4>Requête /suggestion <span class="h4-sub">client → service</span></h4><div class="dbg-url">${esc(d.method)} ${esc(d.url)}</div>${qp}</div>`;
+      : `<div class="dbg-note">${t("no parameter")}</div>`;
+    let reqSec = `<div class="dbg-sec"><h4>${t("Request")} /suggestion <span class="h4-sub">client → service</span></h4><div class="dbg-url">${esc(d.method)} ${esc(d.url)}</div>${qp}</div>`;
     const reqs = dbgInfo && dbgInfo.photon_requests;
     if(reqs && reqs.length){
       // merge the search params (q may have 2 values if the input has a number)
@@ -710,81 +813,81 @@ details.fold>summary .cnt{margin-left:auto;font-family:var(--mono);font-weight:4
       Object.entries(merged).forEach(([k,vals])=>{ (vals||[]).forEach(v=>{ const sv=String(v); if(sv[0]==="!") exc.push([k,sv.slice(1)]); else inc.push([k,sv]); }); });
       const list=(arr,cls)=>arr.length?arr.map(([k,v])=>`<div class="filt-item"><span class="fk">${esc(k)}</span><span class="fv ${cls||""}">${esc(v)}</span></div>`).join(""):`<div class="dbg-note">—</div>`;
       const nq=reqs.length;
-      reqSec += `<div class="dbg-sec"><h4>Filtres Photon <span class="h4-sub">service → Photon${nq>1?" · "+nq+" recherches":""}</span></h4>`+
-        (nq>1?`<div class="dbg-note">${nq} recherches Photon combinées (saisie complète + saisie sans le numéro de tête), puis dédoublonnées avant scoring.</div>`:"")+
-        `<div class="filters-grid"><div class="filt-col inc"><h5>✓ Inclus</h5>${list(inc,"")}</div><div class="filt-col exc"><h5>✕ Exclus</h5>${list(exc,"red")}</div></div>`+
-        `<div class="dbg-note"><b>layer</b>, <b>limit=20</b> et exclusions <b>osm_tag=!amenity/!shop/!tourism/!man_made/!railway</b> sont ajoutés par le service.</div></div>`+
-        `<details class="fold"><summary>URL${nq>1?"s":""} Photon ${nq>1?`<span class="cnt">${nq}</span>`:""}</summary>${reqs.map((rq,i)=>`<div class="dbg-url" style="padding:0 14px 10px">${nq>1?"#"+(i+1)+" ":""}${esc((rq&&rq.url)||"")}</div>`).join("")}</details>`;
+      reqSec += `<div class="dbg-sec"><h4>${t("Photon filters")} <span class="h4-sub">service → Photon${nq>1?" · "+nq+" "+t("searches"):""}</span></h4>`+
+        (nq>1?`<div class="dbg-note">${nq} ${t("Photon searches combined (whole input, and input without its leading number), then deduplicated before the scoring.")}</div>`:"")+
+        `<div class="filters-grid"><div class="filt-col inc"><h5>${t("✓ Included")}</h5>${list(inc,"")}</div><div class="filt-col exc"><h5>${t("✕ Excluded")}</h5>${list(exc,"red")}</div></div>`+
+        `<div class="dbg-note"><b>layer</b>, <b>limit=20</b>, <b>osm_tag=!…</b> ${t("are added by the service.")}</div></div>`+
+        `<details class="fold"><summary>${t("Photon URLs")} ${nq>1?`<span class="cnt">${nq}</span>`:""}</summary>${reqs.map((rq,i)=>`<div class="dbg-url" style="padding:0 14px 10px">${nq>1?"#"+(i+1)+" ":""}${esc((rq&&rq.url)||"")}</div>`).join("")}</details>`;
     } else {
-      reqSec += `<div class="dbg-sec"><h4>Filtres Photon</h4><div class="dbg-note">${dbgInfo?`<code>photon_requests</code> absent — redéployez <code>placesonar</code>.`:`cochez <b>debug</b> pour voir les filtres envoyés à Photon.`}</div></div>`;
+      reqSec += `<div class="dbg-sec"><h4>${t("Photon filters")}</h4><div class="dbg-note">${dbgInfo?`${t("<code>photon_requests</code> is missing.")}`:`${t("tick <b>debug</b> to see the filters sent to Photon.")}`}</div></div>`;
     }
     setPane("req", reqSec);
 
     // --- headers: decoded token (visible) + headers (collapsed) ---
-    const sent = Object.entries(d.reqHeaders||{}).map(([k,v])=>[k, k.toLowerCase().includes("token") ? v.slice(0,28)+"…("+v.length+" car.)" : v]);
+    const sent = Object.entries(d.reqHeaders||{}).map(([k,v])=>[k, k.toLowerCase().includes("token") ? v.slice(0,28)+"…("+v.length+" "+t("chars")+")" : v]);
     const reqH = sent.length
       ? `<div class="dbg-kv">${sent.map(([k,v])=>`<span class="k">${esc(k)}</span><span class="v">${esc(v)}</span>`).join("")}</div>`
-      : `<div class="dbg-note">aucun en-tête (token manquant)</div>`;
+      : `<div class="dbg-note">${t("no header (no token)")}</div>`;
     let tokSec;
     if(d.tokenPayload){
       const p=d.tokenPayload, now=Date.now()/1000;
       let expTxt="—", expCls="";
-      if(p.exp){ const dt=Math.round(p.exp-now); expTxt=dt>=0?`valide encore ${dt}s`:`expiré depuis ${-dt}s`; expCls=dt>=0?"mint":"red"; }
+      if(p.exp){ const dt=Math.round(p.exp-now); expTxt=dt>=0?`${t("valid for")} ${dt}s`:`${t("expired for")} ${-dt}s`; expCls=dt>=0?"mint":"red"; }
       const audCls = p.aud==="server" ? "mint" : "amber";
-      const audNote = p.aud==="server" ? "" : `<div class="dbg-note">⚠ token navigateur : accepté seulement s'il est signé pour l'adresse de cette page. Générez <code>--server</code>.</div>`;
-      tokSec=`<div class="dbg-sec"><h4>Token décodé</h4><div class="dbg-kv">`+
+      const audNote = p.aud==="server" ? "" : `<div class="dbg-note">${t("⚠ browser token: only accepted when it is signed for the address of this page. Generate one with <code>--server</code>.")}</div>`;
+      tokSec=`<div class="dbg-sec"><h4>${t("Decoded token")}</h4><div class="dbg-kv">`+
         Object.entries(p).map(([k,v])=>`<span class="k">${esc(k)}</span><span class="v ${k==="aud"?audCls:""}">${esc(String(v))}</span>`).join("")+
-        `<span class="k">exp (relatif)</span><span class="v ${expCls}">${esc(expTxt)}</span></div>${audNote}</div>`;
+        `<span class="k">${t("exp (relative)")}</span><span class="v ${expCls}">${esc(expTxt)}</span></div>${audNote}</div>`;
     } else if(d.token){
-      tokSec=`<div class="dbg-sec"><h4>Token décodé</h4><div class="dbg-note">format illisible — collez la 1<sup>re</sup> ligne de gen-token.sh</div></div>`;
+      tokSec=`<div class="dbg-sec"><h4>${t("Decoded token")}</h4><div class="dbg-note">${t("unreadable — paste the first line of gen-token.sh")}</div></div>`;
     } else {
-      tokSec=`<div class="dbg-sec"><h4>Token décodé</h4><div class="dbg-note">aucun token saisi.</div></div>`;
+      tokSec=`<div class="dbg-sec"><h4>${t("Decoded token")}</h4><div class="dbg-note">${t("no token.")}</div></div>`;
     }
     setPane("headers",
       tokSec+
-      `<details class="fold"><summary>En-têtes envoyés <span class="cnt">${sent.length}</span></summary><div style="padding:0 14px 13px">${reqH}<div class="dbg-note">Same-origin : pas d'en-tête <code>Origin</code> → token serveur.</div></div></details>`+
-      `<details class="fold"><summary>En-têtes de réponse <span class="cnt">${d.resHeaders.length}</span></summary><div style="padding:0 14px 13px">`+(d.resHeaders.length?`<div class="dbg-kv">${d.resHeaders.map(([k,v])=>`<span class="k">${esc(k)}</span><span class="v">${esc(v)}</span>`).join("")}</div>`:`<div class="dbg-note">aucun</div>`)+`</div></details>`);
+      `<details class="fold"><summary>${t("Headers sent")} <span class="cnt">${sent.length}</span></summary><div style="padding:0 14px 13px">${reqH}<div class="dbg-note">${t("Same origin: no <code>Origin</code> header → server token.")}</div></div></details>`+
+      `<details class="fold"><summary>${t("Response headers")} <span class="cnt">${d.resHeaders.length}</span></summary><div style="padding:0 14px 13px">`+(d.resHeaders.length?`<div class="dbg-kv">${d.resHeaders.map(([k,v])=>`<span class="k">${esc(k)}</span><span class="v">${esc(v)}</span>`).join("")}</div>`:`<div class="dbg-note">${t("none")}</div>`)+`</div></details>`);
 
     // --- resp: chips banner ---
     const chip=(k,v,cls)=>`<div class="stat"><span class="sk">${esc(k)}</span><span class="sv ${cls||""}">${esc(String(v))}</span></div>`;
-    let chips = chip("statut", st+(d.statusText?" "+d.statusText:""), stCls)
+    let chips = chip(t("status"), st+(d.statusText?" "+d.statusText:""), stCls)
       + chip("cached", d.cached===true?"HIT":d.cached===false?"MISS":"—", d.cached===true?"ok":d.cached===false?"warn":"")
-      + chip("latence", d.ms!=null?d.ms+" ms":"—","");
+      + chip(t("latency"), d.ms!=null?d.ms+" ms":"—","");
     if(dbgInfo&&dbgInfo.latency_ms) chips += chip("photon", dbgInfo.latency_ms.photon+" ms","blue")+chip("srv total", dbgInfo.latency_ms.total+" ms","blue");
     if(d.data&&typeof d.data.count==="number") chips += chip("suggestions", d.data.count,"");
     if(dbgInfo&&dbgInfo.scoring_version) chips += chip("scoring", dbgInfo.scoring_version,"");
     let respSec = `<div class="dbg-stats">${chips}</div>`;
-    if(dbgInfo&&dbgInfo.cache_key) respSec += `<div class="dbg-sec"><h4>Clé de cache</h4><div class="dbg-url">${esc(dbgInfo.cache_key)}</div></div>`;
-    if(d.error) respSec += `<div class="dbg-sec"><h4>Erreur</h4><div class="dbg-kv"><span class="k">message</span><span class="v red">${esc(d.error)}</span></div></div>`;
+    if(dbgInfo&&dbgInfo.cache_key) respSec += `<div class="dbg-sec"><h4>${t("Cache key")}</h4><div class="dbg-url">${esc(dbgInfo.cache_key)}</div></div>`;
+    if(d.error) respSec += `<div class="dbg-sec"><h4>${t("Error")}</h4><div class="dbg-kv"><span class="k">message</span><span class="v red">${esc(d.error)}</span></div></div>`;
     setPane("resp", respSec);
 
     // --- json: collapsed raw data (response JSON + unsorted Photon) ---
-    const pretty = d.data!=null ? JSON.stringify(d.data, null, 2) : (d.rawBody || "(corps vide — 204 ?)");
+    const pretty = d.data!=null ? JSON.stringify(d.data, null, 2) : (d.rawBody || t("(empty body — 204?)"));
     const photon = dbgInfo && dbgInfo.photon_raw;
     const nFeat = photon ? (photon.features&&photon.features.length)||0 : 0;
     setPane("json",
-      `<details class="fold"><summary>JSON de la réponse</summary>`+
-        `<div class="dbg-copybar"><button type="button" id="copyRawJson">copier JSON</button></div><pre class="dbg-raw">${esc(pretty)}</pre></details>`+
+      `<details class="fold"><summary>${t("JSON of the answer")}</summary>`+
+        `<div class="dbg-copybar"><button type="button" id="copyRawJson">${t("copy")} JSON</button></div><pre class="dbg-raw">${esc(pretty)}</pre></details>`+
       (photon
-        ? `<details class="fold"><summary>Résultats Photon NON triés <span class="cnt">${nFeat} feature${nFeat>1?"s":""}</span></summary>`+
-            `<div class="dbg-note" style="padding:10px 14px 0">Ordre brut de Photon (avant scoring). Le service les score puis <b>trie</b> → tableau <code>suggestions</code>.</div>`+
-            `<div class="dbg-copybar"><button type="button" id="copyPhoton">copier GeoJSON</button></div><pre class="dbg-raw" style="max-height:none">${esc(JSON.stringify(photon,null,2))}</pre></details>`
+        ? `<details class="fold"><summary>${t("UNSORTED Photon results")} <span class="cnt">${nFeat} feature${nFeat>1?"s":""}</span></summary>`+
+            `<div class="dbg-note" style="padding:10px 14px 0">${t("Raw order of Photon. The service scores then <b>sorts</b> them → <code>suggestions</code>.")}</div>`+
+            `<div class="dbg-copybar"><button type="button" id="copyPhoton">${t("copy")} GeoJSON</button></div><pre class="dbg-raw" style="max-height:none">${esc(JSON.stringify(photon,null,2))}</pre></details>`
         : ""));
 
     // --- curl ---
     setPane("curl",
-      `<div class="dbg-sec"><h4>Reproduire — curl</h4></div>`+
-      `<div class="dbg-curl"><button type="button" id="copyCurl">copier</button><pre>${esc(d.curl)}</pre></div>`+
-      `<div class="dbg-sec"><div class="dbg-note">Pas d'en-tête <code>Origin</code> (token serveur). <code>-i</code> = statut + en-têtes.</div></div>`);
+      `<div class="dbg-sec"><h4>${t("Reproduce — curl")}</h4></div>`+
+      `<div class="dbg-curl"><button type="button" id="copyCurl">${t("copy")}</button><pre>${esc(d.curl)}</pre></div>`+
+      `<div class="dbg-sec"><div class="dbg-note">${t("No <code>Origin</code> header (server token). <code>-i</code> = status and headers.")}</div></div>`);
 
     // --- scoring ---
     setPane("scoring", renderScoring(d));
 
     // copy buttons
-    const wire=(id,txt,getter)=>{ const b=$("#"+id); if(b) b.addEventListener("click", async()=>{ try{ await navigator.clipboard.writeText(getter()); b.textContent="copié ✓"; setTimeout(()=>b.textContent=txt,1400);}catch(e){} }); };
-    wire("copyRawJson","copier JSON",()=>pretty);
-    wire("copyCurl","copier",()=>d.curl);
-    wire("copyPhoton","copier GeoJSON",()=>JSON.stringify(photon||{},null,2));
+    const wire=(id,txt,getter)=>{ const b=$("#"+id); if(b) b.addEventListener("click", async()=>{ try{ await navigator.clipboard.writeText(getter()); b.textContent=t("copied ✓"); setTimeout(()=>b.textContent=txt,1400);}catch(e){} }); };
+    wire("copyRawJson",t("copy")+" JSON",()=>pretty);
+    wire("copyCurl",t("copy"),()=>d.curl);
+    wire("copyPhoton",t("copy")+" GeoJSON",()=>JSON.stringify(photon||{},null,2));
   }
 
   // Render the Scoring tab: one card per suggestion (rank, label, total),
@@ -793,7 +896,7 @@ details.fold>summary .cnt{margin-left:auto;font-family:var(--mono);font-weight:4
   function renderScoring(d){
     const data=d.data;
     if(!data || !Array.isArray(data.suggestions) || !data.suggestions.length){
-      return `<div class="dbg-empty">Aucune suggestion à détailler.<br>${d.status===204?"204 — Photon n'a rien renvoyé.":"Lancez une recherche qui aboutit."}</div>`;
+      return `<div class="dbg-empty">${t("No suggestion to detail.")}<br>${d.status===204?t("204 — nothing found."):t("Start a search that finds something.")}</div>`;
     }
     const maxScore = Math.max(1, ...data.suggestions.map(s=>Math.abs(s.score||0)));
     const cards = data.suggestions.map((s,i)=>{
@@ -810,10 +913,10 @@ details.fold>summary .cnt{margin-left:auto;font-family:var(--mono);font-weight:4
           `<span class="r-pts ${cls}">${sign}${esc(String(pts))}</span>`+
           (r.detail?`<span class="r-detail">${esc(r.detail)}</span>`:"")+
         `</div>`;
-      }).join("") : `<div class="dbg-note" style="padding:8px 12px">score_breakdown vide (le service renvoie-t-il bien debug=1 ?)</div>`;
+      }).join("") : `<div class="dbg-note" style="padding:8px 12px">${t("score_breakdown is empty (was debug=1 sent?)")}</div>`;
       const mismatch = bd.length && sumBd!==total
-        ? `<div class="score-foot">Σ règles = ${sumBd} · score final = ${total}</div>`
-        : (bd.length?`<div class="score-foot">Σ ${bd.length} règle${bd.length>1?"s":""} = ${total} pts</div>`:"");
+        ? `<div class="score-foot">Σ = ${sumBd} · score = ${total}</div>`
+        : (bd.length?`<div class="score-foot">Σ (${bd.length}) = ${total} pts</div>`:"");
       return `<div class="score-card">`+
         `<div class="score-card-head"><span class="sc-rank">#${i+1}</span>`+
           `<span class="sc-label">${esc(titleOf(s))}</span>`+
@@ -835,14 +938,14 @@ details.fold>summary .cnt{margin-left:auto;font-family:var(--mono);font-weight:4
     const box = $("#results");
     lastData = data;
     if(!data){ // network / HTTP error
-      box.innerHTML = `<div class="empty">Échec de la requête — voir l'onglet Debug.</div>`;
+      box.innerHTML = `<div class="empty">${t("Request failed — see the Debug pane.")}</div>`;
       $("#resCount").textContent = "";
       return;
     }
     const sugg = Array.isArray(data.suggestions) ? data.suggestions : [];
     $("#resCount").textContent = sugg.length ? sugg.length+" suggestion"+(sugg.length>1?"s":"") : "";
     if(!sugg.length){
-      box.innerHTML = `<div class="empty">0 suggestion pour cette saisie.</div>`;
+      box.innerHTML = `<div class="empty">${t("No suggestion for this input.")}</div>`;
       return;
     }
     box.innerHTML = "";
@@ -850,25 +953,26 @@ details.fold>summary .cnt{margin-left:auto;font-family:var(--mono);font-weight:4
       const card = document.createElement("div");
       card.className = "result"; card.style.animationDelay = (i*0.035)+"s";
       const hasCoord = typeof s.lat==="number" && typeof s.lon==="number";
-      const typeTag = s.type ? `<span class="tag" title="type Photon">${esc(s.type)}</span>` : "";
-      const numTag = s.housenumber_unverified ? `<span class="tag unverified" title="OpenStreetMap connaît la rue, pas ce numéro">n° non vérifié</span>` : "";
+      const typeTag = s.type ? `<span class="tag" title="type">${esc(s.type)}</span>` : "";
+      const numTag = s.housenumber_unverified ? `<span class="tag unverified" title="${t("OpenStreetMap knows the street, not this number")}">${t("unverified no.")}</span>` : "";
+      const srcTag = s.source ? `<span class="tag" title="source">${esc(s.source)}</span>` : "";
       const osmTag = s.osm_key ? `<span class="tag osm" title="osm_tag (debug)">${esc(s.osm_key)}${s.osm_value?":"+esc(s.osm_value):""}</span>` : "";
       // points breakdown (score_breakdown) — present only when debug=1
       const bd = Array.isArray(s.score_breakdown) ? s.score_breakdown : null;
       const bdRows = bd
         ? (bd.length
             ? bd.map(r=>{const pts=r.points||0;const cls=pts>0?"pos":pts<0?"neg":"zero";const sign=pts>0?"+":"";return `<div class="rb-row"><span class="rb-name">${esc(r.rule||"—")}${r.detail?` <i>${esc(r.detail)}</i>`:""}</span><span class="rb-pts ${cls}">${sign}${esc(String(pts))}</span></div>`;}).join("")+`<div class="rb-foot">Σ = ${esc(String(s.score!=null?s.score:0))} pts</div>`
-            : `<div class="rb-note">aucune règle.</div>`)
-        : `<div class="rb-note">Cochez <b>debug</b> (panneau de gauche) pour voir le détail des points.</div>`;
+            : `<div class="rb-note">${t("no rule.")}</div>`)
+        : `<div class="rb-note">${t("Tick <b>debug</b> (left panel) to see the points.")}</div>`;
       card.innerHTML =
         `<div class="t-wrap">`+
           `<div class="t"><span class="n">${String(i+1).padStart(2,"0")}</span>${esc(titleOf(s))}</div>`+
-          `<span class="score" title="score de livrabilité (~1000 pts)">${esc(String(s.score!=null?s.score:"—"))}<small>pts</small></span>`+
+          `<span class="score" title="${t("deliverability score")}">${esc(String(s.score!=null?s.score:"—"))}<small>pts</small></span>`+
         `</div>`+
         `<div class="a">${esc(addressOf(s))}</div>`+
-        `<div class="meta">${typeTag}${numTag}${osmTag}`+
+        `<div class="meta">${typeTag}${numTag}${srcTag}${osmTag}`+
           (hasCoord?`<span class="coord"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.6 7-12a7 7 0 10-14 0c0 5.4 7 12 7 12z"/><circle cx="12" cy="9" r="2.4"/></svg>${s.lat.toFixed(5)}, ${s.lon.toFixed(5)}</span>`:"")+
-          `<span class="r-more">détail ▾</span>`+
+          `<span class="r-more">${t("details")} ▾</span>`+
         `</div>`+
         `<div class="r-breakdown">${bdRows}</div>`;
       // click → expands the points breakdown of THIS suggestion (accordion)
@@ -888,7 +992,7 @@ details.fold>summary .cnt{margin-left:auto;font-family:var(--mono);font-weight:4
   let acTimer=null, acCtrl=null;
 
   function acSpinOn(on){ acSpin.hidden=!on; }
-  const EMPTY_HTML = `<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><div>Saisissez une adresse (≥3 caractères) pour lancer une recherche.</div></div>`;
+  const EMPTY_HTML = `<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><div>${t("Type an address (≥3 characters) to start a search.")}</div></div>`;
   // <3 chars or reset: returns the Suggestions panel to its empty state.
   function clearResults(){ $("#results").innerHTML = EMPTY_HTML; $("#resCount").textContent=""; }
 
@@ -946,7 +1050,7 @@ details.fold>summary .cnt{margin-left:auto;font-family:var(--mono);font-weight:4
       failDebug(dbg, err, ems);
       setReadout({status:"ERR", ms:ems, cache:null, count:0});
       renderList(null);
-      showAlert(`<b>Échec réseau.</b> Impossible de joindre <code>${esc(url.pathname)}</code> sur cette origine. Le service Go est-il en ligne et joignable ?`, "");
+      showAlert(`${t("<b>Network failure.</b> Is the service up?")}`, "");
     }
   }
 
@@ -975,21 +1079,21 @@ details.fold>summary .cnt{margin-left:auto;font-family:var(--mono);font-weight:4
     if(tk){
       const p=decodeToken(tk);
       const isServer = p && p.aud==="server";
-      $("#csUrl").textContent = isServer ? "token serveur" : (p ? "token "+(p.aud||"navigateur") : "token");
+      $("#csUrl").textContent = isServer ? t("server token") : (p ? t("browser token") : "token");
       let expTxt="";
-      if(p && p.exp){ const dt=Math.round(p.exp-Date.now()/1000); expTxt = dt>=0 ? " · expire dans "+dt+"s" : " · EXPIRÉ"; }
+      if(p && p.exp){ const dt=Math.round(p.exp-Date.now()/1000); expTxt = dt>=0 ? " · "+t("expires in")+" "+dt+"s" : " · "+t("EXPIRED"); }
       $("#csToken").textContent = "••••"+tk.slice(-6)+expTxt;
       dot.className = "cs-dot"+((!isServer || (p&&p.exp&&p.exp<Date.now()/1000)) ? " warn" : "");
     }else{
-      $("#csUrl").textContent = "aucun token";
-      $("#csToken").textContent = "401 garanti — voir Aide";
+      $("#csUrl").textContent = t("no token");
+      $("#csToken").textContent = t("requests will get a 401 — see Help");
       dot.className = "cs-dot warn";
     }
   }
   function setConnCollapsed(collapsed){
     $("#connBody").hidden = collapsed;
     $("#connSummary").hidden = !collapsed;
-    const t=$("#connToggle"); t.textContent = collapsed ? "Modifier" : "Masquer"; t.setAttribute("aria-expanded", String(!collapsed));
+    const b=$("#connToggle"); b.textContent = collapsed ? t("Edit") : t("Hide"); b.setAttribute("aria-expanded", String(!collapsed));
     if(collapsed) updateConnSummary();
   }
   $("#connToggle").addEventListener("click", ()=>setConnCollapsed(!$("#connBody").hidden));

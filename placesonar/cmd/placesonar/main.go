@@ -1,6 +1,5 @@
 // Command placesonar is the service entry point: bootstrap, configuration,
-// -healthcheck flag and HTTP server startup. See SPEC §11 and
-// ADAPTATION 5.
+// -healthcheck flag and HTTP server startup.
 package main
 
 import (
@@ -106,7 +105,7 @@ func newHTTPServer(cfg config.Config, h http.Handler) *http.Server {
 
 // runHealthcheck calls GET http://localhost<ListenAddr>/health and returns the
 // exit code: 0 if 200, 1 otherwise. Used by the Docker healthcheck (distroless
-// image without curl/wget, SPEC ADAPTATION 5). The listen address is read
+// image without curl/wget). The listen address is read
 // directly from the environment so as not to depend on the HMAC secret.
 func runHealthcheck() int {
 	addr := os.Getenv("PLACESONAR_LISTEN_ADDR")

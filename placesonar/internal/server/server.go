@@ -1,5 +1,5 @@
 // Package server exposes the HTTP router and the /suggestion and /health
-// handlers. See SPEC §11.
+// handlers.
 package server
 
 import (

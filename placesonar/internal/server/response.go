@@ -6,7 +6,7 @@ import (
 )
 
 // SuggestionResponse is the JSON body returned by /suggestion (HTTP 200).
-// Debug is only filled/serialized in ?debug=1 mode (see SPEC ADAPTATION 4).
+// Debug is only filled/serialized in ?debug=1 mode.
 type SuggestionResponse struct {
 	Query       string               `json:"query"`
 	Lang        string               `json:"lang"`
@@ -43,7 +43,7 @@ type LatencyMS struct {
 }
 
 // stripBreakdown returns a copy of the list where each suggestion's Breakdown
-// is cleared. Scoring ALWAYS computes the breakdown (SPEC ADAPTATION 4); in
+// is cleared. Scoring ALWAYS computes the breakdown; in
 // non-debug mode the `score_breakdown,omitempty` tag omits it once set to nil.
 // The copy avoids mutating the shared list (potentially coming from the cache
 // via singleflight).

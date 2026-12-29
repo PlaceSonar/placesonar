@@ -1,6 +1,5 @@
 // Package textnorm provides the text normalization shared by the scoring
-// (comparing the input ↔ Photon fields). It is a common foundation: see
-// SPEC §9.
+// (comparing the input ↔ Photon fields).
 package textnorm
 
 import (

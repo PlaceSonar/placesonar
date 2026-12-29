@@ -50,7 +50,7 @@ services:
     stop_grace_period: 60s  # the index must be closed cleanly (see STOP_TIMEOUT)
     restart: unless-stopped
 
-  # Cache pur (LRU, sans persistance) pour le service Go. Pas de volume.
+  # Pure cache of the Go service (LRU, no persistence): no volume.
   redis:
     image: redis:7-alpine
     container_name: placesonar-redis

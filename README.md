@@ -1,9 +1,42 @@
 # PlaceSonar — Address autocomplete (Go service + Photon + Redis)
 
-PlaceSonar is a self-hosted **address autocomplete** service. A small **Go service**
-(`placesonar`) sits in front of a private **[Photon](https://github.com/komoot/photon)**
-geocoder (OpenStreetMap, OpenSearch, whole planet), **scores** the candidates so only
-deliverable addresses bubble up, and **caches** the sorted results in **Redis**.
+**Self-hosted address autocomplete for checkout forms.** You type the beginning of an address, PlaceSonar
+answers with the deliverable ones: house number, street, postcode, city, coordinates. No third party
+sees what your customers type, and there is no bill per request.
+
+![The test page: suggestions for an address being typed, with their score](docs/demo.jpg)
+
+- **Made for deliveries**: shops, bus stops and monuments give way to real addresses. The number typed is
+  kept even when the map does not know it, and flagged as unverified.
+- **Whole world**, from [OpenStreetMap](https://www.openstreetmap.org/) data, updated automatically. Or
+  a single country, on a small machine.
+- **Even better in France**, with the official address database as an
+  [optional second source](#base-adresse-nationale-optional): 96 % of 294 real company addresses are
+  among the 8 suggestions.
+- **Safe to call from a web page**: tokens signed for one site and short-lived, quotas per shop and per
+  visitor.
+- **Every point explained**: the test page shows why a suggestion comes before another, and all the
+  weights can be changed.
+
+## Quick start
+
+You need Docker with the compose plugin, and 3 GB of free memory.
+
+```bash
+git clone https://github.com/EtreRe/PlaceSonar.git
+cd PlaceSonar
+scripts/quickstart.sh                          # Luxembourg, 67 MB
+# or: scripts/quickstart.sh europe/france-monacco   (5 GB)
+```
+
+It prints the link of a test page. For a real deployment, see [Deployment](#deployment); to use it in
+your site, see the [integration guide](#integration-guide).
+
+## How it works
+
+A small **Go service** (`placesonar`) sits in front of a private
+**[Photon](https://github.com/komoot/photon)** geocoder (OpenStreetMap, OpenSearch), **scores** the
+candidates so only deliverable addresses bubble up, and **caches** the sorted results in **Redis**.
 
 It exposes a **single business endpoint** — `GET /suggestion` — directly on an HTTP port.
 The Go service is the **only consumer** of Photon. Bring **your own front** (TLS-terminating
@@ -41,6 +74,7 @@ address database can be added as a second source: see
 - [Integration guide](#integration-guide)
 - [Data licence](#data-licence)
 - [Known limitations](#known-limitations)
+- [Contributing and licence](#contributing-and-licence)
 
 ---
 
@@ -270,9 +304,11 @@ addresses, customers get `503` too, and the filtering has to happen at your fron
 A single-file vanilla-JS console lives at [`demo/index.html`](demo/index.html), wired to
 `GET /suggestion` only. It is a debugging tool: type an address and watch the scored suggestions
 plus a full debug pane (request + **Photon filters**, response chips, decoded token, raw JSON,
-reproducible `curl`, per-result **score breakdown**, and the raw **unsorted** Photon GeoJSON).
+reproducible `curl`, per-result **score breakdown**, and the raw **unsorted** Photon GeoJSON). It is in
+English or French, and loads nothing from other sites.
 
-Start it next to the running stack, then open <http://localhost:8081> and paste a server token:
+[`scripts/quickstart.sh`](#quick-start) starts it by itself. To add it to a running stack, use
+the commands below, then open <http://localhost:8081> and paste a server token:
 
 ```bash
 docker compose --profile demo up -d --no-deps demo
@@ -632,3 +668,10 @@ databases, under the same licences.
 - **Data freshness** is bound to the GraphHopper dump cadence (~weekly). Sub-weekly freshness would
   require a Nominatim build stack (not provided here).
 ```
+
+---
+
+## Contributing and licence
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), and [SECURITY.md](SECURITY.md) for vulnerabilities. The code is
+under the [MIT licence](LICENSE); the addresses have [their own](#data-licence).

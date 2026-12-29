@@ -58,7 +58,7 @@ func TestKey(t *testing.T) {
 }
 
 // TestKeyLangDistinction: without lang (...||fr) must differ from lang=fr
-// (...|fr|fr) — intended behavior (SPEC §10).
+// (...|fr|fr), on purpose.
 func TestKeyLangDistinction(t *testing.T) {
 	noLang := Key("v1", "paris", "", "fr")
 	withLang := Key("v1", "paris", "fr", "fr")
@@ -74,7 +74,7 @@ func TestKeyLangDistinction(t *testing.T) {
 }
 
 // TestKeyVersionInvalidation: a version change changes the key
-// (automatic invalidation of the stale cache, SPEC §10).
+// (automatic invalidation of the stale cache).
 func TestKeyVersionInvalidation(t *testing.T) {
 	k1 := Key("v1", "12 rue de la paix", "fr", "fr")
 	k2 := Key("v2", "12 rue de la paix", "fr", "fr")

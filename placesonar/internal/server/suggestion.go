@@ -24,11 +24,11 @@ import (
 	"placesonar/internal/textnorm"
 )
 
-// maxQueryLen bounds the length of q (SPEC §2: "rejected if > ~120 chars.").
+// maxQueryLen bounds the length of q: beyond that, 400.
 const maxQueryLen = 120
 
 // cacheOpTimeout bounds each Redis operation (Get/Set/SetEmpty) on the handler
-// side. The service is "tolerant to cache loss" (SPEC §1): a slow or
+// side. The service tolerates the loss of the cache: a slow or
 // unreachable Redis must never hang the request, we degrade to Photon.
 const cacheOpTimeout = 250 * time.Millisecond
 
@@ -46,7 +46,7 @@ type flightResult struct {
 }
 
 // handleSuggestion handles GET /suggestion (validation, cache, singleflight,
-// Photon, scoring; see SPEC §11).
+// Photon, scoring).
 func (s *Server) handleSuggestion(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
 	q := strings.TrimSpace(r.URL.Query().Get("q"))
@@ -182,7 +182,7 @@ func (s *Server) lookup(ctx context.Context, key, q, lang, cc string) (flightRes
 	}
 	defer s.releaseSlot()
 
-	// The Photon timeout is carried by the CONTEXT (SPEC §8/§11) so that a
+	// The Photon timeout is carried by the CONTEXT so that a
 	// too-slow Photon surfaces as context.DeadlineExceeded → 504. The http.Client
 	// Timeout remains a second-level safeguard.
 	pctx, cancel := context.WithTimeout(ctx, s.cfg.PhotonTimeout)
@@ -389,7 +389,7 @@ func normalizeLang(raw string) string {
 }
 
 // parseLimit parses the limit parameter. Missing or unparsable value → def.
-// The result is clamped to [1, 20] (SPEC §2).
+// The result is clamped to [1, 20].
 func parseLimit(raw string, def int) int {
 	limit := def
 	if raw != "" {

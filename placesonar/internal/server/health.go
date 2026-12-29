@@ -9,7 +9,7 @@ import (
 )
 
 // healthTimeout bounds each /health probe (Redis, Photon). Short: /health must
-// respond fast and never block (SPEC ADAPTATION 5).
+// respond fast and never block.
 const healthTimeout = 500 * time.Millisecond
 
 // healthResponse is the JSON body of /health.

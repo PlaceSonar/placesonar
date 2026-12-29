@@ -1,5 +1,5 @@
 // Package cache wraps the Redis cache (sorted list of candidates) with a
-// negative sentinel and a key versioned by the scoring scheme. See SPEC §10.
+// negative sentinel and a key versioned by the scoring scheme.
 package cache
 
 import (

@@ -83,7 +83,7 @@ func (c *Client) RequestInfo(q, lang, countrycode string) (string, url.Values) {
 }
 
 // Search queries Photon for the query q. The limit sent to Photon is always
-// c.limit (fixed, see SPEC §8). lang and countrycode are added only when they
+// c.limit (fixed). lang and countrycode are added only when they
 // are non-empty. The default deliverable layers are injected (street, house,
 // locality, city). The ctx (timeout) is propagated; a status != 200 produces
 // an error.

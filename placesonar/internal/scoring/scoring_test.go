@@ -416,7 +416,7 @@ func TestBreakdownAlwaysComputed(t *testing.T) {
 }
 
 // TestNoiseIsPenalizedNotFiltered: a shop with a complete address is penalized
-// but stays present and keeps a high score thanks to completeness (SPEC §9).
+// but stays present and keeps a high score thanks to completeness.
 func TestNoiseIsPenalizedNotFiltered(t *testing.T) {
 	shop := feat(photon.Properties{
 		Name:        "Boulangerie",

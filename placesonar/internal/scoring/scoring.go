@@ -1,6 +1,5 @@
 // Package scoring scores, formats and orders Photon results into deliverable
-// suggestions. It never excludes by threshold: scoring only sorts. See
-// SPEC §9.
+// suggestions. It never excludes by threshold: scoring only sorts.
 package scoring
 
 import (
@@ -64,12 +63,11 @@ type Context struct {
 	CountryCode string
 }
 
-// maxResults caps the sorted, cached list (SPEC §9: we keep the top 20 Photon
-// candidates).
+// maxResults caps the sorted, cached list (the top 20 candidates).
 const maxResults = 20
 
 // ----------------------------------------------------------------------------
-// Scoring scale (SPEC §9). All weights live in the Weights struct and are
+// Scoring scale. All weights live in the Weights struct and are
 // configurable at startup (DefaultWeights / WeightsFromEnv / Configure).
 // version.go derives scoring.Version from them, so any weight change — or any
 // cacheSalt change (Photon filters) — automatically invalidates the cache.
@@ -867,7 +865,7 @@ func joinComma(parts ...string) string {
 }
 
 // ----------------------------------------------------------------------------
-// Text helpers (SPEC §9: "trivial helpers"). They operate on ALREADY-normalized
+// Text helpers. They operate on ALREADY-normalized
 // strings (lowercase, accent-free, words separated by a single space).
 // ----------------------------------------------------------------------------
 
