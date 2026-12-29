@@ -14,7 +14,7 @@ docker compose up -d --build --no-deps placesonar
 ## Check it
 
 ```bash
-scripts/check.sh        # everything, about a minute; or one part: go, deploy, photon
+scripts/check.sh        # everything, about a minute; or one part: go, deploy, photon, widget
 ```
 
 It only needs Docker, bash and python3. GitHub runs the same command on each pull request.

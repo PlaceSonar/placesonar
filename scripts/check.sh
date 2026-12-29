@@ -4,6 +4,7 @@
 #   scripts/check.sh go         the Go service only: format, vet, tests, quality of the suggestions
 #   scripts/check.sh deploy     docker-compose.yml, scripts and images
 #   scripts/check.sh photon     the Photon supervisor (download, update, rollback)
+#   scripts/check.sh widget     the JavaScript widget, in a real browser
 set -uo pipefail
 cd "$(dirname "$0")/.."
 OUT="$(mktemp -d)"
@@ -57,8 +58,18 @@ check_deploy() (
 
 check_photon() { python3 photon/tests/run.py; }
 
+# The tests drive the browser through its debugging port, in the same network.
+check_widget() (
+  set -e
+  python3 -I widget/tests/example_server_test.py
+  browser="$(docker run -d --rm --shm-size=1g chromedp/headless-shell:160.0.8195.45)"
+  trap 'docker rm -f "$browser" > /dev/null 2>&1' EXIT
+  docker run --rm --network "container:$browser" -v "$PWD/widget":/widget:ro node:24-alpine \
+    node --test --test-reporter=spec /widget/tests/widget.test.mjs
+)
+
 checks=("$@")
-[ $# -gt 0 ] || checks=(go deploy photon)
+[ $# -gt 0 ] || checks=(go deploy photon widget)
 for c in "${checks[@]}"; do
   declare -F "check_$c" > /dev/null || { echo "unknown check: $c" >&2; exit 2; }
 done

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlaceSonar widget: example</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="placesonar.css">
+<style>
+  :root { color-scheme: light dark; }
+  body { max-width: 34rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; }
+  form { display: grid; grid-template-columns: 1fr 2fr; gap: 1rem; }
+  label { display: grid; gap: .25rem; }
+  .wide { grid-column: 1 / -1; }
+  input, select, button { box-sizing: border-box; width: 100%; padding: .6rem; font: inherit; }
+</style>
+</head>
+<body>
+<h1>Delivery address</h1>
+
+<!-- An ordinary form: it works the same without the widget. -->
+<form>
+  <label class="wide">Country
+    <select id="country" name="country" autocomplete="country">
+      <option value="FR">France</option>
+      <option value="LU">Luxembourg</option>
+      <option value="DE">Germany</option>
+      <option value="BE">Belgium</option>
+    </select>
+  </label>
+  <label class="wide">Address <input id="address" name="address" autocomplete="address-line1" required></label>
+  <label>Postcode <input id="postcode" name="postcode" autocomplete="postal-code" required></label>
+  <label>City <input id="city" name="city" autocomplete="address-level2" required></label>
+  <button class="wide">Continue</button>
+</form>
+
+<script src="placesonar.js"></script>
+<script>
+  PlaceSonar.attach({
+    url: "http://localhost:8080",
+    // Your server makes the token, see example-server.py. Never the secret, nor a server token, here.
+    token: () => fetch("/placesonar-token").then((r) => r.json()).then((answer) => answer.token),
+    input: "#address",
+    fields: { address: "#address", postcode: "#postcode", city: "#city", country: "#country" },
+    countrycode: () => document.querySelector("#country").value,
+  });
+</script>
+</body>
+</html>

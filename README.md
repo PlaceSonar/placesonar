@@ -600,7 +600,29 @@ never from client input.
 > **Node.js** equivalent: `b64url(crypto.createHmac('sha256', secret).update(p).digest())` with
 > the same payload.
 
-### Frontend: calling `/suggestion`
+### Frontend: the ready-made widget
+
+[`widget/`](widget/README.md) adds the suggestions to an existing address form: two files to copy, no
+dependency nor build step. It handles the token renewal, the keyboard, screen readers, outages and the
+credit of the data.
+
+```html
+<link rel="stylesheet" href="/placesonar.css">
+<script src="/placesonar.js"></script>
+<script>
+  PlaceSonar.attach({
+    url: "https://geo.example.com",
+    token: () => fetch("/placesonar-token").then((r) => r.json()).then((answer) => answer.token),
+    input: "#address",
+    fields: { address: "#address", postcode: "#postcode", city: "#city", country: "#country" },
+    countrycode: "fr",
+  });
+</script>
+```
+
+To try it on this machine: `python3 widget/example-server.py`, then <http://localhost:8090>.
+
+### Frontend: calling `/suggestion` yourself
 
 ```js
 async function suggest(q) {

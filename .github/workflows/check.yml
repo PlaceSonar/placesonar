@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [go, deploy, photon]
+        part: [go, deploy, photon, widget]
     name: ${{ matrix.part }}
     steps:
       - uses: actions/checkout@v7

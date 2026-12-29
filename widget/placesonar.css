@@ -1,0 +1,102 @@
+/*
+ * PlaceSonar address autocomplete. Set these variables on :root, or on the form:
+ *   --placesonar-background, --placesonar-color, --placesonar-muted,
+ *   --placesonar-border, --placesonar-active, --placesonar-radius, --placesonar-z-index
+ * By default the colors are those of the browser, light or dark according to the
+ * `color-scheme` of the page. The font is the one of the form.
+ */
+.placesonar {
+  position: absolute;
+  z-index: var(--placesonar-z-index, 1000);
+}
+
+.placesonar [hidden] {
+  display: none;
+}
+
+.placesonar .placesonar-popup {
+  box-sizing: border-box;
+  margin-top: 4px;
+  overflow: hidden;
+  border: 1px solid var(--placesonar-border, color-mix(in srgb, CanvasText 25%, Canvas));
+  border-radius: var(--placesonar-radius, 8px);
+  background: var(--placesonar-background, Canvas);
+  color: var(--placesonar-color, CanvasText);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  font-weight: normal;
+  line-height: 1.4;
+  text-align: start;
+  text-transform: none;
+  white-space: normal;
+}
+
+.placesonar .placesonar-list {
+  position: relative;
+  max-height: min(24rem, 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.placesonar .placesonar-option {
+  padding: 0.55em 0.8em;
+  color: var(--placesonar-muted, color-mix(in srgb, CanvasText 72%, Canvas));
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.placesonar .placesonar-main {
+  color: var(--placesonar-color, CanvasText);
+  font-weight: 600;
+}
+
+.placesonar .placesonar-option:hover,
+.placesonar .placesonar-option[aria-selected="true"] {
+  background: var(--placesonar-active, color-mix(in srgb, CanvasText 10%, Canvas));
+}
+
+/* Highlighted with the keyboard: not only told by a shade. */
+.placesonar .placesonar-option[aria-selected="true"] {
+  box-shadow: inset 3px 0 currentColor;
+}
+
+.placesonar .placesonar-unverified {
+  display: inline-block;
+  font-size: 0.85em;
+  font-style: italic;
+}
+
+.placesonar .placesonar-credit {
+  padding: 0.4em 0.9em;
+  border-top: 1px solid var(--placesonar-border, color-mix(in srgb, CanvasText 25%, Canvas));
+  color: var(--placesonar-muted, color-mix(in srgb, CanvasText 72%, Canvas));
+  font-size: 0.8em;
+}
+
+.placesonar .placesonar-credit a {
+  color: inherit;
+}
+
+/* Read by screen readers only. */
+.placesonar .placesonar-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Fingers need more room. */
+@media (pointer: coarse) {
+  .placesonar .placesonar-option {
+    padding-block: 0.8em;
+  }
+}
+
+/* High contrast mode of Windows drops the backgrounds and shadows. */
+@media (forced-colors: active) {
+  .placesonar .placesonar-option[aria-selected="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
