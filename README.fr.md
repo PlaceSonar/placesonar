@@ -439,6 +439,7 @@ dans `docker-compose.yml` : les liaisons sont ainsi correctes même si `.env` le
 | `PLACESONAR_BAN_URL` | *(vide)* | URL de base d'Addok, voir [Base Adresse Nationale](#base-adresse-nationale-facultative). Vide = désactivée. |
 | `PLACESONAR_BAN_TIMEOUT_MS` | `500` | Temps laissé à Addok. |
 | `BAN_WORKERS` | `4` | Processus d'Addok. |
+| `BAN_DATA_URL` | adresse.data.gouv.fr | Index d'Addok à télécharger. |
 | `PLACESONAR_REDIS_ADDR` | `redis:6379` | Adresse de Redis. |
 | `PLACESONAR_REDIS_DB` | `0` | Numéro de la base Redis. |
 | `PLACESONAR_REDIS_MAXMEMORY` | `20gb` | `maxmemory` de Redis (substitution de compose ; éviction LRU, sans persistance). |
@@ -460,6 +461,9 @@ dans `docker-compose.yml` : les liaisons sont ainsi correctes même si `.env` le
 | `PLACESONAR_PHOTON_LAYERS` | `street,house,locality,city` | Couches livrables (liste séparée par des virgules). |
 | `PLACESONAR_PHOTON_EXCLUDE_OSM_TAGS` | `amenity,shop,tourism,man_made,railway` | Clés osm exclues (le client ajoute le préfixe `!`). |
 
+`PLACESONAR_STOP_WORDS` remplace la liste des petits mots ignorés quand la saisie est comparée à une rue ou à
+une ville (`de`, `la`, `of`, `the`…).
+
 **Poids du score** : chaque poids du [barème](#barème) peut être redéfini :
 `PLACESONAR_W_COMPLETENESS_*`, `PLACESONAR_W_TYPE_*`, `PLACESONAR_W_COUNTRY_*`, `PLACESONAR_W_TEXT_*`,
 `PLACESONAR_W_OSM_*`, `PLACESONAR_W_SOURCE_BAN`, `PLACESONAR_W_NOISE_*`, `PLACESONAR_W_RULE_*` (liste complète,
@@ -479,6 +483,7 @@ démarrage, en donnant son nom.
 | `BASE_URL` / `DUMP_URL` | graphhopper | Source de l'archive / archive précise à utiliser à la place. |
 | `VALIDATION_TIMEOUT` | `900` | Secondes laissées à un nouvel index pour répondre avant le retour arrière. |
 | `DOWNLOAD_CHUNK_MB` / `DOWNLOAD_MAX_RETRIES` | `256` / `10` | Taille d'un morceau / nombre de nouveaux essais par morceau. |
+| `ENABLE_METRICS` | `false` | Métriques Prometheus de Photon (`/metrics`), sur le réseau interne seulement. |
 
 ---
 

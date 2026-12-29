@@ -430,6 +430,7 @@ the others only receive the variables that concern them, never the HMAC secret. 
 | `PLACESONAR_BAN_URL` | *(empty)* | Addok base URL, see [Base Adresse Nationale](#base-adresse-nationale-optional). Empty = disabled. |
 | `PLACESONAR_BAN_TIMEOUT_MS` | `500` | Time given to Addok. |
 | `BAN_WORKERS` | `4` | Processes of Addok. |
+| `BAN_DATA_URL` | adresse.data.gouv.fr | Index of Addok to download. |
 | `PLACESONAR_REDIS_ADDR` | `redis:6379` | Redis address. |
 | `PLACESONAR_REDIS_DB` | `0` | Redis DB index. |
 | `PLACESONAR_REDIS_MAXMEMORY` | `20gb` | Redis `maxmemory` (compose substitution; LRU eviction, no persistence). |
@@ -451,6 +452,9 @@ the others only receive the variables that concern them, never the HMAC secret. 
 | `PLACESONAR_PHOTON_LAYERS` | `street,house,locality,city` | Deliverable layers (comma list). |
 | `PLACESONAR_PHOTON_EXCLUDE_OSM_TAGS` | `amenity,shop,tourism,man_made,railway` | osm keys excluded (the client prefixes `!`). |
 
+`PLACESONAR_STOP_WORDS` replaces the list of small words ignored when the input is compared with a street or
+a city (`de`, `la`, `of`, `the`…).
+
 **Scoring weights** — every weight from the [scoring table](#scoring-scale) is overridable:
 `PLACESONAR_W_COMPLETENESS_*`, `PLACESONAR_W_TYPE_*`, `PLACESONAR_W_COUNTRY_*`, `PLACESONAR_W_TEXT_*`,
 `PLACESONAR_W_OSM_*`, `PLACESONAR_W_SOURCE_BAN`, `PLACESONAR_W_NOISE_*`, `PLACESONAR_W_RULE_*` (full list with defaults in
@@ -469,6 +473,7 @@ the others only receive the variables that concern them, never the HMAC secret. 
 | `BASE_URL` / `DUMP_URL` | graphhopper | Dump source / explicit dump override. |
 | `VALIDATION_TIMEOUT` | `900` | Seconds given to a new index to answer before the rollback. |
 | `DOWNLOAD_CHUNK_MB` / `DOWNLOAD_MAX_RETRIES` | `256` / `10` | Chunk size / retries per chunk. |
+| `ENABLE_METRICS` | `false` | Prometheus metrics of Photon (`/metrics`), on the internal network only. |
 
 ---
 
